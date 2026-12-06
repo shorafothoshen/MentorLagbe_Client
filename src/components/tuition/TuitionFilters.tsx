@@ -1,0 +1,3 @@
+export function TuitionFilters() {
+  return <aside className="surface-card h-fit p-5"><h2 className="font-bold">Refine your search</h2><label className="mt-5 block text-sm font-semibold">Subject<select className="input-demo mt-2"><option>All subjects</option><option>Mathematics</option><option>Science</option></select></label><label className="mt-4 block text-sm font-semibold">Location<input className="input-demo mt-2" placeholder="City or area" /></label><label className="mt-4 block text-sm font-semibold">Monthly budget<select className="input-demo mt-2"><option>Any budget</option><option>Under ৳5,000</option><option>৳5,000–৳10,000</option></select></label><button type="button" className="button-secondary mt-5 w-full">Filters preview</button></aside>
+}
