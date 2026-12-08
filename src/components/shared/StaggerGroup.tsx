@@ -57,7 +57,7 @@ export function StaggerGroup({
       <StaggerVisibilityContext.Provider value={isVisible}>
         {Children.map(children, (child, index) => (
           <div
-            className="h-full"
+            className="contents"
             style={
               {
                 "--stagger-delay": `${Math.max(0, staggerDelay) * index}ms`,
