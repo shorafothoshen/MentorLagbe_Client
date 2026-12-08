@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { GraduationCap, Menu, Moon } from "lucide-react";
+import { ArrowUpRight, GraduationCap, Menu, Moon, Sun } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { NAV_LINKS } from "@/lib/mock-data";
 import { Button } from "@/components/ui/Button";
 import {
   Sheet,
@@ -17,25 +18,20 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Browse Tuitions", href: "/tuitions" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "How It Works", href: "/about" },
-];
-
 function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="icon"
-      className="rounded-full"
-      aria-label="Toggle theme"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className="size-10 rounded-full text-muted-foreground hover:text-foreground"
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
     >
-      <Moon className="h-4 w-4" />
+      <Sun className="size-4.5 dark:hidden" aria-hidden="true" />
+      <Moon className="hidden size-4.5 dark:block" aria-hidden="true" />
     </Button>
   );
 }
@@ -44,150 +40,193 @@ export function Navbar() {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const updateScrollState = () => {
+      const scrollableHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const nextProgress =
+        scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+
+      setScrolled(window.scrollY > 8);
+      setScrollProgress(Math.min(Math.max(nextProgress, 0), 1));
+    };
+
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    updateScrollState();
+
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
   }, []);
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md transition-shadow",
-          scrolled ? "shadow-sm" : "border-transparent"
-        )}
-      >
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <GraduationCap className="h-5 w-5" />
-            </span>
-            <span className="text-xl font-bold tracking-tight">
-              Mentor<span className="text-primary">Lagbe</span>
-            </span>
-          </Link>
+      <div
+        role="progressbar"
+        aria-label="Page scroll progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(scrollProgress * 100)}
+        className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-primary transition-transform duration-150 motion-reduce:transition-none"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
+      <header className="fixed inset-x-0 top-0 z-50">
+        <nav className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
+          <div
+            className={cn(
+              "flex h-16 items-center justify-between gap-3 rounded-2xl border px-3 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 sm:px-5 motion-reduce:transition-none",
+              scrolled
+                ? "border-border/80 bg-background/90 shadow-lg shadow-foreground/5"
+                : "border-border/60 bg-background/75 shadow-sm shadow-foreground/5"
+            )}
+          >
+            <Link
+              href="/"
+              aria-label="MentorLagbe home"
+              className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-sm transition-transform duration-200 group-hover:rotate-[-4deg] group-hover:scale-105 motion-reduce:transition-none">
+                <GraduationCap className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-[17px] font-bold tracking-tight text-foreground sm:text-lg">
+                Mentor<span className="bg-gradient-to-r from-primary to-primary/65 bg-clip-text text-transparent">Lagbe</span>
+              </span>
+            </Link>
 
-          {/* Desktop links */}
-          <ul className="hidden items-center gap-1 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
+            <ul className="hidden items-center gap-1 lg:flex">
+              {NAV_LINKS.map((link) => {
+                const active = isActive(link.href);
+
+                return (
+                  <li key={link.href}>
+                    <Button
+                      render={<Link href={link.href} />}
+                      nativeButton={false}
+                      variant="ghost"
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative h-10 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                        active && "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary",
+                        "after:absolute after:inset-x-4 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 motion-reduce:after:transition-none",
+                        active && "after:scale-x-100"
+                      )}
+                    >
+                      {link.label}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <ThemeToggle />
+              <div className="hidden items-center gap-1.5 sm:flex">
                 <Button
-                  render={<Link href={link.href} />}
+                  render={<Link href="/sign-in" />}
                   nativeButton={false}
                   variant="ghost"
-                  className={cn(
-                    "rounded-full text-muted-foreground",
-                    isActive(link.href) &&
-                      "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-                  )}
+                  className="h-10 rounded-full px-4 font-semibold"
                 >
-                  {link.label}
+                  Sign in
                 </Button>
-              </li>
-            ))}
-          </ul>
+                <Button
+                  render={<Link href="/sign-up" />}
+                  nativeButton={false}
+                  className="group h-10 rounded-full bg-gradient-to-r from-primary to-primary/80 px-5 font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+                >
+                  Get started
+                  <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </Button>
+              </div>
 
-          {/* Right side */}
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                <SheetTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="size-10 rounded-full border-border/70 lg:hidden"
+                      aria-label="Open navigation menu"
+                    />
+                  }
+                >
+                  <Menu className="size-4.5" aria-hidden="true" />
+                </SheetTrigger>
+                <SheetContent
+                  side="right"
+                  className="flex w-[min(88vw,360px)] flex-col gap-0 border-l border-border/70 bg-background/95 p-0 backdrop-blur-2xl"
+                >
+                  <SheetHeader className="border-b border-border/70 p-5 text-left">
+                    <SheetTitle className="flex items-center gap-2.5">
+                      <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">
+                        <GraduationCap className="size-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-bold tracking-tight">
+                        Mentor<span className="text-primary">Lagbe</span>
+                      </span>
+                    </SheetTitle>
+                    <SheetDescription className="sr-only">
+                      Navigate MentorLagbe
+                    </SheetDescription>
+                  </SheetHeader>
 
-            {/* Desktop account links */}
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button
-                render={<Link href="/sign-in" />}
-                nativeButton={false}
-                variant="ghost"
-                className="rounded-full"
-              >
-                Sign In
-              </Button>
-              <Button
-                render={<Link href="/sign-up" />}
-                nativeButton={false}
-                className="rounded-full px-5"
-              >
-                Sign Up
-              </Button>
-            </div>
+                  <ul className="flex-1 space-y-1 p-4">
+                    {NAV_LINKS.map((link) => {
+                      const active = isActive(link.href);
 
-            {/* Mobile + tablet menu */}
-            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="rounded-full lg:hidden"
-                    aria-label="Open menu"
-                  />
-                }
-              >
-                <Menu className="h-5 w-5" />
-              </SheetTrigger>
-              <SheetContent side="right" className="flex w-[300px] flex-col gap-0 p-0 sm:w-[340px]">
-                <SheetHeader className="border-b p-4 text-left">
-                  <SheetTitle className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                      <GraduationCap className="h-4 w-4" />
-                    </span>
-                    Mentor<span className="-ml-1.5 text-primary">Lagbe</span>
-                  </SheetTitle>
-                  <SheetDescription className="sr-only">Site navigation</SheetDescription>
-                </SheetHeader>
+                      return (
+                        <li key={link.href}>
+                          <Button
+                            render={<Link href={link.href} />}
+                            nativeButton={false}
+                            variant="ghost"
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "h-12 w-full justify-start rounded-xl px-4 text-base text-muted-foreground",
+                              active && "bg-primary/10 font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                            )}
+                            onClick={() => setSheetOpen(false)}
+                          >
+                            {link.label}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
 
-                <ul className="flex-1 space-y-1 overflow-y-auto p-3">
-                  {NAV_LINKS.map((link) => (
-                    <li key={link.href}>
-                      <Button
-                        render={<Link href={link.href} />}
-                        nativeButton={false}
-                        variant="ghost"
-                        className={cn(
-                          "h-11 w-full justify-start rounded-xl px-4 text-base text-muted-foreground",
-                          isActive(link.href) &&
-                            "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-                        )}
-                        onClick={() => setSheetOpen(false)}
-                      >
-                        {link.label}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="space-y-1 border-t p-3">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3 border-t border-border/70 p-4">
                     <Button
                       render={<Link href="/sign-in" />}
                       nativeButton={false}
                       variant="outline"
-                      className="rounded-full"
+                      className="h-11 rounded-full"
                       onClick={() => setSheetOpen(false)}
                     >
-                      Sign In
+                      Sign in
                     </Button>
                     <Button
                       render={<Link href="/sign-up" />}
                       nativeButton={false}
-                      className="rounded-full"
+                      className="h-11 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground"
                       onClick={() => setSheetOpen(false)}
                     >
-                      Sign Up
+                      Get started
                     </Button>
                   </div>
-                </div>
-              </SheetContent>
-            </Sheet>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </nav>
       </header>
-      <div aria-hidden="true" className="h-16" />
+      <div aria-hidden="true" className="h-[88px]" />
     </>
   );
 }
