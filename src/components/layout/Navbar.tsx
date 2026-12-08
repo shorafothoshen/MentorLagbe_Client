@@ -9,6 +9,7 @@ import { ArrowUpRight, GraduationCap, Menu, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS } from "@/lib/mock-data";
 import { Button } from "@/components/ui/Button";
+import { ScrollProgress } from "@/components/shared/ScrollProgress";
 import {
   Sheet,
   SheetContent,
@@ -36,47 +37,32 @@ function ThemeToggle() {
   );
 }
 
-export function Navbar() {
+type NavbarProps = {
+  showProgress?: boolean;
+};
+
+export function Navbar({ showProgress = true }: NavbarProps) {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   useEffect(() => {
-    const updateScrollState = () => {
-      const scrollableHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const nextProgress =
-        scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
-
-      setScrolled(window.scrollY > 8);
-      setScrollProgress(Math.min(Math.max(nextProgress, 0), 1));
-    };
+    const updateScrollState = () => setScrolled(window.scrollY > 8);
 
     window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
     updateScrollState();
 
     return () => {
       window.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
     };
   }, []);
 
   return (
     <>
-      <div
-        role="progressbar"
-        aria-label="Page scroll progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(scrollProgress * 100)}
-        className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-primary transition-transform duration-150 motion-reduce:transition-none"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-      />
+      {showProgress && <ScrollProgress />}
       <header className="fixed inset-x-0 top-0 z-50">
         <nav className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
           <div

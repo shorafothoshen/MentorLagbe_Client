@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge"
 export default async function TuitionDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   return (
-    <main className="page-wrap section-space">
+    <div className="page-wrap section-space">
       <Link href="/tuitions" className="muted text-sm">← All tuitions</Link>
       <section className="surface-card mt-6 p-7 md:p-10">
         <div className="flex flex-wrap items-center gap-3"><StatusBadge label="Open for applications" /><span className="muted text-sm">Demo listing · #{id}</span></div>
@@ -16,6 +16,6 @@ export default async function TuitionDetailsPage({ params }: { params: Promise<{
           <aside className="surface-card p-5"><p className="eyebrow">Tutor preference</p><p className="mt-3 font-semibold">Experienced university student</p><p className="muted mt-2 text-sm">Female tutor preferred · In person</p><ApplyModal /></aside>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

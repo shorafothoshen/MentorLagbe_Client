@@ -10,7 +10,7 @@ const demoTuitions = [
 
 export default function TuitionsPage() {
   return (
-    <main className="page-wrap section-space">
+    <div className="page-wrap section-space">
       <p className="eyebrow">Find your match</p>
       <h1 className="section-heading mt-3">Tutoring that fits your goals.</h1>
       <p className="muted mt-3 max-w-xl">Browse sample opportunities. Search and filters are design-only in this preview.</p>
@@ -22,6 +22,6 @@ export default function TuitionsPage() {
           <Pagination />
         </section>
       </div>
-    </main>
+    </div>
   )
 }
