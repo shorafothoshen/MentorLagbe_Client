@@ -1,5 +1,190 @@
-import Link from "next/link"
+"use client";
+
+import { useState } from "react";
+import { Tabs } from "@base-ui/react/tabs";
+import { Check } from "lucide-react";
+
+import { Button } from "@/components/ui/Button";
+import { SectionHeading } from "@/components/shared/SectionHeading";
+
+type Audience = "student" | "tutor";
+
+type Plan = {
+  name: string;
+  description: string;
+  price: string;
+  period?: string;
+  features: string[];
+  popular?: boolean;
+  action: string;
+};
+
+const plans: Record<Audience, { free: Plan; pro: Plan }> = {
+  student: {
+    free: {
+      name: "Free",
+      description: "A simple way to get started.",
+      price: "Free",
+      features: ["Save up to 5 tutor bookmarks", "Browse tutor and tuition listings"],
+      action: "Get started",
+    },
+    pro: {
+      name: "Pro",
+      description: "More flexibility for your learning journey.",
+      price: "$10",
+      period: "/ month",
+      features: ["Priority booking", "Unlimited bookmarks"],
+      popular: true,
+      action: "Subscribe with Stripe",
+    },
+  },
+  tutor: {
+    free: {
+      name: "Free",
+      description: "Start sharing your teaching experience.",
+      price: "Free",
+      features: ["Post up to 2 tuitions", "Create your tutor profile"],
+      action: "Get started",
+    },
+    pro: {
+      name: "Pro",
+      description: "More room to grow your tutoring practice.",
+      price: "$15",
+      period: "/ month",
+      features: ["Unlimited tuition posts", "Verified tutor badge"],
+      popular: true,
+      action: "Subscribe with Stripe",
+    },
+  },
+};
+
+function FeatureList({ features }: { features: string[] }) {
+  return (
+    <ul className="mt-7 space-y-4">
+      {features.map((feature, index) => (
+        <li key={feature} className="flex items-start gap-3 text-sm text-foreground">
+          <Check
+            className="mt-0.5 size-4 shrink-0 text-primary animate-in zoom-in-50 duration-300 motion-reduce:animate-none"
+            style={{ animationDelay: `${index * 90}ms` }}
+            aria-hidden="true"
+          />
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PricingCard({ plan }: { plan: Plan }) {
+  const content = (
+    <div className="relative flex h-full min-h-[390px] flex-col rounded-3xl border border-border bg-card p-6 sm:p-7">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
+            {plan.name}
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            {plan.description}
+          </p>
+        </div>
+        {plan.popular && (
+          <span className="shrink-0 rounded-full bg-accent/70 px-3 py-1 text-xs font-bold text-accent-foreground">
+            Most Popular
+          </span>
+        )}
+      </div>
+
+      <div className="mt-7 flex items-baseline gap-2">
+        <span className="font-heading text-4xl font-extrabold tracking-tight text-foreground">
+          {plan.price}
+        </span>
+        {plan.period && (
+          <span className="text-sm text-muted-foreground">{plan.period}</span>
+        )}
+      </div>
+
+      <FeatureList features={plan.features} />
+
+      <Button
+        type="button"
+        variant={plan.popular ? "default" : "outline"}
+        className={`mt-auto h-11 w-full rounded-full ${
+          plan.popular
+            ? "shine bg-gradient-to-r from-primary to-primary/80 font-semibold text-primary-foreground shadow-sm"
+            : "font-semibold"
+        }`}
+      >
+        {plan.action}
+      </Button>
+    </div>
+  );
+
+  if (!plan.popular) return content;
+
+  return (
+    <div className="relative h-full rounded-3xl p-[1.5px] shadow-lg shadow-primary/10 transition-transform duration-300 hover:scale-[1.015] motion-reduce:transform-none motion-reduce:transition-none md:scale-[1.025]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+      >
+        <div className="absolute -inset-full animate-[spin_10s_linear_infinite] bg-[conic-gradient(from_0deg,var(--primary),var(--accent),var(--primary))] motion-reduce:animate-none" />
+      </div>
+      <div className="relative h-full rounded-[calc(var(--radius-3xl)-1.5px)] bg-card p-[1.5px]">
+        {content}
+      </div>
+    </div>
+  );
+}
 
 export function PricingSection() {
-  return <section className="section-space"><div className="page-wrap rounded-[28px] bg-emerald-950 p-8 text-white md:p-12"><div className="grid items-center gap-8 md:grid-cols-[1fr_auto]"><div><p className="eyebrow !text-emerald-300">Straightforward pricing</p><h2 className="mt-3 max-w-xl text-3xl font-black sm:text-4xl">Great learning should feel within reach.</h2><p className="mt-3 max-w-lg text-emerald-100/70">Explore sample plans made for learners and tutors.</p></div><div className="rounded-2xl bg-white p-6 text-slate-900"><p className="text-sm font-bold">Community plan</p><p className="mt-2 text-4xl font-black">Free</p><p className="muted mt-1 text-sm">Start exploring</p><Link href="/pricing" className="button-primary mt-5 inline-flex">See plans</Link></div></div></div></section>
+  const [audience, setAudience] = useState<Audience>("student");
+
+  return (
+    <section className="section-space">
+      <div className="page-wrap">
+        <SectionHeading
+          eyebrow="Straightforward pricing"
+          title="Plans that grow with you."
+          description="Choose a plan that fits your next step, whether you are finding a tutor or teaching."
+          align="center"
+        />
+
+        <Tabs.Root
+          value={audience}
+          onValueChange={(value) => {
+            if (value === "student" || value === "tutor") {
+              setAudience(value);
+            }
+          }}
+          className="mt-8"
+        >
+          <Tabs.List className="relative isolate mx-auto flex h-12 w-64 items-center rounded-full border border-border bg-muted p-1">
+            <Tabs.Indicator className="pointer-events-none absolute left-[var(--active-tab-left)] top-[var(--active-tab-top)] z-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-full bg-card shadow-sm transition-[left,top,width,height] duration-300 ease-out motion-reduce:transition-none" />
+            <Tabs.Tab
+              value="student"
+              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+            >
+              Student
+            </Tabs.Tab>
+            <Tabs.Tab
+              value="tutor"
+              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+            >
+              Tutor
+            </Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel value={audience} className="mt-8 focus-visible:outline-none">
+            <div
+              key={audience}
+              className="grid items-stretch gap-5 animate-in fade-in duration-300 motion-reduce:animate-none md:grid-cols-2"
+            >
+              <PricingCard plan={plans[audience].free} />
+              <PricingCard plan={plans[audience].pro} />
+            </div>
+          </Tabs.Panel>
+        </Tabs.Root>
+      </div>
+    </section>
+  );
 }
