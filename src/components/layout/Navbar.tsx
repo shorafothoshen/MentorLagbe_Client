@@ -27,7 +27,7 @@ function ThemeToggle() {
       variant="ghost"
       size="icon"
       className="size-10 rounded-full text-muted-foreground hover:text-foreground"
-      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+      aria-label="Toggle color theme"
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       <Sun className="size-4.5 dark:hidden" aria-hidden="true" />
