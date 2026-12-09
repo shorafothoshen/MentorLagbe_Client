@@ -1,11 +1,41 @@
-import Link from "next/link"
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
-    <main className="page-wrap py-28 text-center">
-      <p className="eyebrow">404 · Page not found</p>
-      <h1 className="mt-3 text-4xl font-bold">This page isn&apos;t in the demo.</h1>
-      <Link className="button-primary mt-7 inline-flex" href="/">Back to home</Link>
+    <main className="relative isolate flex min-h-[80vh] items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
+      <section className="w-full max-w-2xl rounded-3xl border border-border/80 bg-card/85 p-7 text-center shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-10">
+        <div
+          aria-hidden="true"
+          className="font-heading text-[clamp(8rem,30vw,15rem)] leading-[0.85] font-extrabold tracking-[-0.08em] text-primary/15"
+        >
+          <span className="animate-float inline-block">4</span>
+          <span className="animate-float inline-block [animation-delay:-0.6s]">
+            0
+          </span>
+          <span className="animate-float inline-block [animation-delay:-1.2s]">
+            4
+          </span>
+        </div>
+        <p className="eyebrow mt-6">Page not found</p>
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+          This page took a wrong turn.
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
+          The link may be outdated, or the page may have moved. Let&apos;s get
+          you back to MentorLagbe.
+        </p>
+        <Link
+          href="/"
+          className={buttonVariants({
+            size: "lg",
+            className: "mt-7 h-11 rounded-full px-6",
+          })}
+        >
+          Back to Home
+        </Link>
+      </section>
     </main>
-  )
+  );
 }

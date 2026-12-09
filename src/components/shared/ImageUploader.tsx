@@ -1,3 +1,139 @@
-export function ImageUploader() {
-  return <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 p-7 text-center"><span className="grid size-20 place-items-center rounded-full bg-emerald-200 text-2xl font-black text-emerald-900">DU</span><p className="mt-4 font-bold">Profile photo</p><p className="muted mt-1 text-xs">Image upload preview only</p></div>
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Upload, UserRound } from "lucide-react";
+
+export function ImageUploader({
+  label = "Profile photo",
+  shape = "circle",
+}: {
+  label?: string;
+  shape?: "circle" | "banner";
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const selectImage = (file?: File) => {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Choose an image file to preview.");
+      return;
+    }
+
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    previewUrlRef.current = objectUrl;
+    setPreviewUrl(objectUrl);
+    setFileName(file.name);
+    setError(null);
+  };
+
+  const openFilePicker = () => inputRef.current?.click();
+
+  return (
+    <div
+      onDragEnter={(event) => {
+        event.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={(event) => {
+        event.preventDefault();
+        setIsDragging(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsDragging(false);
+        selectImage(event.dataTransfer.files[0]);
+      }}
+      className={`flex min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-colors duration-150 motion-reduce:transition-none ${
+        isDragging
+          ? "border-primary bg-primary/10"
+          : "border-border bg-muted/30 hover:border-primary/40 hover:bg-primary/[0.03]"
+      }`}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        aria-label={`Choose ${label.toLowerCase()}`}
+        onChange={(event) => {
+          selectImage(event.target.files?.[0]);
+          event.currentTarget.value = "";
+        }}
+      />
+
+      <div
+        className={`relative grid place-items-center overflow-hidden border border-border bg-background text-muted-foreground shadow-sm ${
+          shape === "banner"
+            ? "aspect-video w-full max-w-xl rounded-xl"
+            : "size-24 rounded-full"
+        }`}
+      >
+        {previewUrl ? (
+          <Image
+            src={previewUrl}
+            alt={`Selected ${label.toLowerCase()} preview`}
+            fill
+            unoptimized
+            sizes="96px"
+            className="object-cover"
+          />
+        ) : (
+          shape === "banner" ? (
+            <ImagePlus className="size-9" aria-hidden="true" />
+          ) : (
+            <UserRound className="size-9" aria-hidden="true" />
+          )
+        )}
+      </div>
+      <p className="mt-4 font-semibold text-foreground">
+        {fileName ?? label}
+      </p>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">
+        Drag and drop an image here, or choose a file.
+      </p>
+      <button
+        type="button"
+        onClick={openFilePicker}
+        className="mt-4 inline-flex h-9 items-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {fileName ? (
+          <ImagePlus className="size-4" aria-hidden="true" />
+        ) : (
+          <Upload className="size-4" aria-hidden="true" />
+        )}
+        {fileName ? "Choose another" : "Choose image"}
+      </button>
+      <p className="mt-3 text-[11px] text-muted-foreground">
+        Preview only — image is not uploaded.
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }

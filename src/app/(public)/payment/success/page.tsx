@@ -1,5 +1,130 @@
-import Link from "next/link"
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, ReceiptText } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+
+import { Button } from "@/components/ui/Button";
+
+const confettiPieces = [
+  { x: -48, y: -35, color: "bg-emerald-500", delay: 0 },
+  { x: -18, y: -48, color: "bg-primary", delay: 0.04 },
+  { x: 20, y: -44, color: "bg-emerald-400", delay: 0.08 },
+  { x: 48, y: -27, color: "bg-accent", delay: 0.12 },
+  { x: -52, y: 7, color: "bg-accent", delay: 0.06 },
+  { x: 54, y: 9, color: "bg-emerald-500", delay: 0.1 },
+  { x: -33, y: 39, color: "bg-primary", delay: 0.14 },
+  { x: 32, y: 40, color: "bg-emerald-400", delay: 0.18 },
+];
 
 export default function PaymentSuccessPage() {
-  return <div className="page-wrap py-28"><section className="surface-card mx-auto max-w-xl p-9 text-center"><div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-2xl text-emerald-700">✓</div><p className="eyebrow mt-6">Demo confirmation</p><h1 className="mt-3 text-3xl font-bold">Payment successful</h1><p className="muted mt-3">This is a static success-state design. No payment has been processed.</p><Link className="button-primary mt-7 inline-flex" href="/">Return home</Link></section></div>
+  const reduceMotion = useReducedMotion() ?? false;
+
+  return (
+    <div className="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden py-12">
+      <div
+        aria-hidden="true"
+        className="bg-aurora bg-dot-grid absolute inset-0 -z-10 opacity-60"
+      />
+      <div className="page-wrap w-full">
+        <motion.section
+          aria-labelledby="payment-success-title"
+          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
+          className="glass mx-auto max-w-xl rounded-3xl border-border/80 p-6 text-center shadow-xl shadow-foreground/5 sm:p-10"
+        >
+          <div className="relative mx-auto grid size-24 place-items-center">
+            {!reduceMotion &&
+              confettiPieces.map((piece, index) => (
+                <motion.span
+                  key={index}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{
+                    opacity: [0, 1, 0],
+                    scale: [0, 1, 0.55],
+                    x: piece.x,
+                    y: piece.y,
+                    rotate: index % 2 === 0 ? 45 : -45,
+                  }}
+                  transition={{
+                    duration: 0.72,
+                    delay: piece.delay,
+                    ease: "easeOut",
+                  }}
+                  className={`absolute left-1/2 top-1/2 size-2 rounded-sm ${piece.color}`}
+                  style={{ marginLeft: -4, marginTop: -4 }}
+                />
+              ))}
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 240, damping: 18 }
+              }
+              className="grid size-20 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400"
+            >
+              <motion.svg
+                viewBox="0 0 24 24"
+                className="size-11"
+                fill="none"
+                aria-hidden="true"
+              >
+                <motion.path
+                  d="m5 12.5 4.5 4.5L19 7"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={reduceMotion ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.55,
+                    delay: reduceMotion ? 0 : 0.15,
+                    ease: "easeOut",
+                  }}
+                />
+              </motion.svg>
+            </motion.div>
+          </div>
+
+          <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase dark:text-emerald-300">
+            Demo confirmation
+          </p>
+          <h1
+            id="payment-success-title"
+            className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
+          >
+            Payment successful
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
+            Your confirmation is ready. This is a design preview; no payment
+            has been processed.
+          </p>
+
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button
+              render={<Link href="/dashboard" />}
+              nativeButton={false}
+              className="h-11 rounded-full px-5 font-semibold"
+            >
+              Go to Dashboard
+              <ArrowRight aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 rounded-full px-5 font-semibold"
+            >
+              <ReceiptText aria-hidden="true" />
+              View Receipt
+            </Button>
+          </div>
+        </motion.section>
+      </div>
+    </div>
+  );
 }

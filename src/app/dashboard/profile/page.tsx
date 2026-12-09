@@ -1,5 +1,201 @@
-import { ImageUploader } from "@/components/shared/ImageUploader"
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { LoaderCircle } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { ImageUploader } from "@/components/shared/ImageUploader";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/Button";
+
+const mockProfile = {
+  name: "Demo User",
+  email: "hello@example.com",
+  phone: "+880 1712-345678",
+  bio: "I am passionate about helping students reach their learning goals.",
+  role: "Tutor",
+  plan: "Pro",
+} as const;
+
+const profileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter at least 2 characters.")
+    .max(80, "Keep your name under 80 characters."),
+  phone: z
+    .string()
+    .trim()
+    .min(8, "Enter a valid phone number.")
+    .max(20, "Keep your phone number under 20 characters.")
+    .regex(/^[+\d\s()-]+$/, "Use digits and common phone number symbols only."),
+  bio: z.string().trim().max(500, "Keep your bio under 500 characters."),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+const fieldClassName =
+  "mt-1.5 w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
+
+function FieldError({ children }: { children?: string }) {
+  if (!children) return null;
+
+  return (
+    <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
+      {children}
+    </p>
+  );
+}
 
 export default function ProfilePage() {
-  return <><h1 className="text-3xl font-bold">My profile</h1><p className="muted mt-2">Static profile layout preview.</p><section className="surface-card mt-6 grid gap-7 p-6 md:grid-cols-[220px_1fr]"><ImageUploader /><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold">Full name<input className="input-demo mt-2" defaultValue="Demo User" /></label><label className="text-sm font-semibold">Email<input className="input-demo mt-2" defaultValue="hello@example.com" /></label><label className="text-sm font-semibold sm:col-span-2">About<textarea className="input-demo mt-2 min-h-28" defaultValue="A short introduction goes here." /></label><button className="button-primary w-fit" type="button">Save preview</button></div></section></>
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: mockProfile.name,
+      phone: mockProfile.phone,
+      bio: mockProfile.bio,
+    },
+  });
+  const errors = form.formState.errors;
+
+  const saveProfile = form.handleSubmit(async () => {
+    toast.success("Profile saved", {
+      description: "Your changes are saved in this local preview.",
+    });
+  });
+
+  return (
+    <>
+      <p className="eyebrow">Account settings</p>
+      <h1 className="mt-2 text-3xl font-bold">My profile</h1>
+      <p className="muted mt-2">
+        Keep your contact details and introduction up to date.
+      </p>
+
+      <section className="mx-auto mt-7 max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
+        <div
+          aria-hidden="true"
+          className="relative h-32 overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 sm:h-40"
+        >
+          <div className="absolute -top-20 right-10 size-56 rounded-full bg-white/10 blur-2xl" />
+          <div className="absolute -bottom-24 left-1/4 size-64 rounded-full bg-indigo-200/20 blur-3xl" />
+        </div>
+
+        <div className="grid gap-7 px-5 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-9">
+          <div className="-mt-20">
+            <ImageUploader label="Profile photo" />
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <StatusBadge label={mockProfile.role} />
+              <span className="inline-flex h-6 items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 text-xs font-semibold text-primary">
+                {mockProfile.plan} plan
+              </span>
+            </div>
+          </div>
+
+          <form onSubmit={saveProfile} noValidate className="space-y-5 pt-1">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-foreground">
+                Profile information
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Your email address is managed by your sign-in method.
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-name"
+                className="block text-sm font-semibold text-foreground"
+              >
+                Name
+              </label>
+              <input
+                id="profile-name"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.name)}
+                {...form.register("name")}
+                className={fieldClassName}
+              />
+              <FieldError>{errors.name?.message}</FieldError>
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-email"
+                className="block text-sm font-semibold text-foreground"
+              >
+                Email
+              </label>
+              <input
+                id="profile-email"
+                type="email"
+                value={mockProfile.email}
+                readOnly
+                aria-readonly="true"
+                className={`${fieldClassName} cursor-not-allowed bg-muted/50 text-muted-foreground`}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-phone"
+                className="block text-sm font-semibold text-foreground"
+              >
+                Phone
+              </label>
+              <input
+                id="profile-phone"
+                type="tel"
+                autoComplete="tel"
+                aria-invalid={Boolean(errors.phone)}
+                {...form.register("phone")}
+                className={fieldClassName}
+              />
+              <FieldError>{errors.phone?.message}</FieldError>
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-bio"
+                className="block text-sm font-semibold text-foreground"
+              >
+                Bio
+              </label>
+              <textarea
+                id="profile-bio"
+                rows={4}
+                maxLength={500}
+                aria-invalid={Boolean(errors.bio)}
+                {...form.register("bio")}
+                className={`${fieldClassName} min-h-28 resize-y leading-6`}
+              />
+              <FieldError>{errors.bio?.message}</FieldError>
+            </div>
+
+            <div className="flex justify-end border-t border-border/70 pt-5">
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                className="h-11 rounded-full px-6 font-semibold"
+              >
+                {form.formState.isSubmitting ? (
+                  <>
+                    <LoaderCircle
+                      className="size-4 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    Saving...
+                  </>
+                ) : (
+                  "Save changes"
+                )}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </>
+  );
 }

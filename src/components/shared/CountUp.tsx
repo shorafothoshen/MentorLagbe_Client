@@ -6,12 +6,14 @@ import { cn } from "@/lib/utils";
 
 type CountUpProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   to: number;
+  prefix?: string;
   suffix?: string;
   duration?: number;
 };
 
 export function CountUp({
   to,
+  prefix = "",
   suffix = "",
   duration = 1600,
   className,
@@ -93,9 +95,10 @@ export function CountUp({
     <span
       ref={elementRef}
       className={cn("tabular-nums", className)}
-      aria-label={`${new Intl.NumberFormat().format(to)}${suffix}`}
+      aria-label={`${prefix}${new Intl.NumberFormat().format(to)}${suffix}`}
       {...props}
     >
+      {prefix}
       {formattedValue}
       {suffix}
     </span>

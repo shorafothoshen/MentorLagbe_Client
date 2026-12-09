@@ -1,6 +1,28 @@
-import type { ReactNode } from "react"
-import Link from "next/link"
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
-export default function AuthLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <main className="grid min-h-screen bg-white lg:grid-cols-2"><aside className="hidden flex-col justify-between bg-emerald-950 p-12 text-white lg:flex"><Link className="text-2xl font-black" href="/">MentorLagbe<span className="text-emerald-300">.</span></Link><p className="max-w-md text-4xl font-bold leading-tight">A little guidance can open a world of possibilities.</p><span className="text-sm text-emerald-100/70">A learning community demo</span></aside><section className="flex items-center justify-center p-6">{children}</section></main>
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+
+export default function AuthLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
+  return (
+    <main className="min-h-screen bg-background">
+      <div className="flex justify-end gap-2 px-4 pt-4 sm:px-6 sm:pt-6">
+        <ThemeToggle />
+        <Link
+          href="/"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Back to home
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <section className="flex justify-center px-4 py-8 sm:px-6">
+        <div className="w-full max-w-md">{children}</div>
+      </section>
+    </main>
+  );
 }

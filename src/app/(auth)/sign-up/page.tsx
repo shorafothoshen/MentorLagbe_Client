@@ -1,5 +1,282 @@
-import Link from "next/link"
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+
+const signUpSchema = z.object({
+  fullName: z.string().trim().min(1, "Enter your full name."),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Enter your email address.")
+    .email("Enter a valid email address."),
+  password: z
+    .string()
+    .min(1, "Create a password.")
+    .min(6, "Password must be at least 6 characters."),
+  role: z.enum(["student", "tutor"], {
+    error: "Choose whether you are a student or tutor.",
+  }),
+});
+
+type SignUpValues = z.infer<typeof signUpSchema>;
+type AccountRole = SignUpValues["role"];
+
+const roleOptions: {
+  value: AccountRole;
+  title: string;
+  description: string;
+}[] = [
+  {
+    value: "student",
+    title: "Student",
+    description: "Find tutors and apply to tuitions.",
+  },
+  {
+    value: "tutor",
+    title: "Tutor",
+    description: "Share your expertise with learners.",
+  },
+];
+
+function FieldError({ id, children }: { id: string; children: string }) {
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="mt-1.5 text-xs font-medium text-destructive"
+    >
+      {children}
+    </p>
+  );
+}
 
 export default function SignUpPage() {
-  return <div className="w-full max-w-md"><p className="eyebrow">Join the community</p><h1 className="mt-3 text-3xl font-bold">Create your account</h1><p className="muted mt-2">Demo form only — account creation is not connected.</p><form className="mt-8 space-y-4"><label className="block text-sm font-semibold">Full name<input className="input-demo mt-2" placeholder="Your name" /></label><label className="block text-sm font-semibold">Email address<input className="input-demo mt-2" placeholder="you@example.com" type="email" /></label><label className="block text-sm font-semibold">I am a<select className="input-demo mt-2"><option>Student / guardian</option><option>Tutor</option></select></label><button className="button-primary w-full" type="button">Create account</button></form><p className="muted mt-6 text-sm">Already a member? <Link className="font-bold text-emerald-800" href="/sign-in">Sign in</Link></p></div>
+  const searchParams = useSearchParams();
+  const requestedRole = searchParams.get("role");
+  const initialRole: AccountRole =
+    requestedRole === "tutor" ? "tutor" : "student";
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const form = useForm<SignUpValues>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      role: initialRole,
+    },
+  });
+  const selectedRole = useWatch({
+    control: form.control,
+    name: "role",
+  });
+
+  const submitForm = form.handleSubmit(async (values) => {
+    setIsLoading(true);
+    try {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 550));
+      console.info("Demo sign-up values:", {
+        fullName: values.fullName,
+        email: values.email,
+        password: "[redacted]",
+        role: values.role,
+      });
+      toast.success("Demo account details submitted", {
+        description: "Account creation is not connected yet.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  });
+
+  const nameError = form.formState.errors.fullName?.message;
+  const emailError = form.formState.errors.email?.message;
+  const passwordError = form.formState.errors.password?.message;
+  const roleError = form.formState.errors.role?.message;
+
+  return (
+    <div className="rounded-3xl border border-border/80 bg-card/85 p-6 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-8">
+      <div className="mb-6">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+          Join the community
+        </p>
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground">
+          Create your account
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Start finding the right learning connections.
+        </p>
+      </div>
+
+      <form className="space-y-4" onSubmit={submitForm} noValidate>
+        <div>
+          <label
+            htmlFor="sign-up-name"
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+          >
+            Full name
+          </label>
+          <input
+            id="sign-up-name"
+            type="text"
+            autoComplete="name"
+            placeholder="Your name"
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? "sign-up-name-error" : undefined}
+            className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            {...form.register("fullName")}
+          />
+          {nameError && (
+            <FieldError id="sign-up-name-error">{nameError}</FieldError>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="sign-up-email"
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+          >
+            Email address
+          </label>
+          <input
+            id="sign-up-email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? "sign-up-email-error" : undefined}
+            className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            {...form.register("email")}
+          />
+          {emailError && (
+            <FieldError id="sign-up-email-error">{emailError}</FieldError>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="sign-up-password"
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="sign-up-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="At least 6 characters"
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={
+                passwordError ? "sign-up-password-error" : undefined
+              }
+              className="h-11 w-full rounded-xl border border-input bg-background px-3.5 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+              {...form.register("password")}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-1 grid w-10 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" aria-hidden="true" />
+              ) : (
+                <Eye className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+          {passwordError && (
+            <FieldError id="sign-up-password-error">
+              {passwordError}
+            </FieldError>
+          )}
+        </div>
+
+        <fieldset
+          aria-describedby={roleError ? "sign-up-role-error" : undefined}
+          aria-invalid={Boolean(roleError)}
+        >
+          <input type="hidden" {...form.register("role")} />
+          <legend className="mb-2 block text-sm font-semibold text-foreground">
+            I am a
+          </legend>
+          <div className="grid grid-cols-2 gap-3">
+            {roleOptions.map(({ value, title, description }) => {
+              const isSelected = selectedRole === value;
+
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() =>
+                    form.setValue("role", value, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  className={`flex min-h-24 cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    isSelected
+                      ? "border-primary bg-primary/5 shadow-sm shadow-primary/10"
+                      : "border-border bg-background hover:border-primary/40"
+                  }`}
+                >
+                  <span className="text-sm font-bold text-foreground">
+                    {title}
+                  </span>
+                  <span className="mt-2 text-xs leading-5 text-muted-foreground">
+                    {description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {roleError && (
+            <FieldError id="sign-up-role-error">{roleError}</FieldError>
+          )}
+        </fieldset>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading ? (
+            <>
+              <LoaderCircle
+                className="size-4 animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              Creating account...
+            </>
+          ) : (
+            "Create account"
+          )}
+        </button>
+
+        <GoogleAuthButton mode="sign-up" role={selectedRole} />
+      </form>
+
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Already a member?{" "}
+        <Link
+          href="/sign-in"
+          className="font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
 }
