@@ -3,13 +3,6 @@ import type { Payment } from "@/types/payment";
 import type { Tuition, TuitionClassLevel, TuitionSubject } from "@/types/tuition";
 import type { User } from "@/types/user";
 
-export const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Browse tuitions", href: "/tuitions" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "How it works", href: "/about" },
-];
-
 export const SUBJECTS: TuitionSubject[] = [
   "Math",
   "Physics",

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowUpRight,
   GraduationCap,
   Mail,
   MapPin,
@@ -13,13 +12,17 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 
-import { Button } from "@/components/ui/Button";
-import { NAV_LINKS } from "@/lib/mock-data";
-
 const SUPPORT_LINKS = [
   { label: "About MentorLagbe", href: "/about" },
   { label: "Tuition payments", href: "/payment" },
   { label: "Tutor pricing", href: "/pricing" },
+];
+
+export const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Browse tuitions", href: "/tuitions" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "How it works", href: "/about" },
 ];
 
 const SOCIAL_LINKS = [
@@ -32,7 +35,7 @@ const SOCIAL_LINKS = [
 export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden border-t border-border bg-background bg-dot-grid">
-      <div className="bg-aurora">
+      <div className="flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr] lg:gap-8">
             <div>
@@ -55,32 +58,7 @@ export function Footer() {
                 Helping learners across Bangladesh connect with mentors who make
                 learning feel possible.
               </p>
-
-              <div className="mt-6 max-w-sm">
-                <label
-                  htmlFor="footer-newsletter-email"
-                  className="text-sm font-semibold text-foreground"
-                >
-                  Get learning tips in your inbox
-                </label>
-                <div className="mt-3 flex gap-2">
-                  <input
-                    id="footer-newsletter-email"
-                    type="email"
-                    placeholder="Your email address"
-                    autoComplete="email"
-                    className="h-10 min-w-0 flex-1 rounded-full border border-input bg-background/70 px-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-                  />
-                  {/* TODO: replace with API. */}
-                  <Button
-                    type="button"
-                    aria-label="Subscribe to newsletter"
-                    className="size-10 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
+              
             </div>
 
             <div>
@@ -153,12 +131,12 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col items-center gap-4 border-t border-border py-5 text-center sm:flex-row sm:justify-between sm:text-left">
             <p className="text-xs text-muted-foreground sm:text-sm">
               © {new Date().getFullYear()} MentorLagbe. All rights reserved.
             </p>
             <nav aria-label="Social media">
-              <ul className="flex items-center gap-2">
+              <ul className="flex items-center justify-center gap-2">
                 {SOCIAL_LINKS.map(({ label, href, Icon }) => (
                   <li key={label}>
                     <a
