@@ -7,7 +7,7 @@ const client = new MongoClient(process.env.MONGODB_DATABASE_URI as string);
 const db = client.db('Mentor_Lagbe');
 
 export const auth = betterAuth({
-  email:{
+  emailAndPassword:{
     enabled: true,
   },
   database: mongodbAdapter(db, {

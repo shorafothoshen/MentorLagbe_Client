@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -10,6 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { authClient } from "@/lib/auth-client";
 
 const signUpSchema = z.object({
   fullName: z.string().trim().min(1, "Enter your full name."),
@@ -60,6 +62,7 @@ function FieldError({ id, children }: { id: string; children: string }) {
 }
 
 export default function SignUpPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedRole = searchParams.get("role");
   const initialRole: AccountRole =
@@ -80,23 +83,46 @@ export default function SignUpPage() {
     name: "role",
   });
 
-  const submitForm = form.handleSubmit(async (values) => {
-    setIsLoading(true);
-    try {
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 550));
-      console.info("Demo sign-up values:", {
-        fullName: values.fullName,
-        email: values.email,
-        password: "[redacted]",
-        role: values.role,
-      });
-      toast.success("Demo account details submitted", {
-        description: "Account creation is not connected yet.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  });
+  const submitForm = (event: FormEvent<HTMLFormElement>) => {
+    const formElement = event.currentTarget;
+
+    void form.handleSubmit(async () => {
+      setIsLoading(true);
+      try {
+        const formData = new FormData(formElement);
+        const data = signUpSchema.parse(
+          Object.fromEntries(formData.entries()),
+        );
+        const result = await authClient.signUp.email({
+          name: data.fullName,
+          email: data.email,
+          password: data.password,
+          role: data.role,
+          callbackURL: "/dashboard",
+        });
+
+        if (result.error) {
+          toast.error("Could not create your account", {
+            description: result.error.message,
+          });
+          return;
+        }
+
+        toast.success("Account created successfully");
+        router.replace("/dashboard");
+        router.refresh();
+      } catch (error) {
+        toast.error("Could not create your account", {
+          description:
+            error instanceof Error
+              ? error.message
+              : "Please check your connection and try again.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    })(event);
+  };
 
   const nameError = form.formState.errors.fullName?.message;
   const emailError = form.formState.errors.email?.message;

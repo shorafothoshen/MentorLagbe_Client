@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -9,6 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { authClient } from "@/lib/auth-client";
 
 const signInSchema = z.object({
   email: z
@@ -37,6 +40,7 @@ function FieldError({ id, children }: { id: string; children: string }) {
 }
 
 export default function SignInPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<SignInValues>({
@@ -44,22 +48,43 @@ export default function SignInPage() {
     defaultValues: { email: "", password: "" },
   });
 
-  const submitForm = form.handleSubmit(async (values) => {
-    setIsLoading(true);
-    try {
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 550));
-      // TODO: connect this demo form to BetterAuth.
-      console.info("Demo sign-in values:", {
-        email: values.email,
-        password: "[redacted]",
-      });
-      toast.success("Demo sign-in submitted", {
-        description: "Authentication is not connected yet.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  });
+  const submitForm = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void form.handleSubmit(async () => {
+      setIsLoading(true);
+      try {
+        const formData = new FormData(event.currentTarget);
+        const data = signInSchema.parse(
+          Object.fromEntries(formData.entries()),
+        );
+        const result = await authClient.signIn.email({
+          email: data.email,
+          password: data.password,
+          callbackURL: "/dashboard",
+        });
+
+        if (result.error) {
+          toast.error("Could not sign in", {
+            description: result.error.message,
+          });
+          return;
+        }
+
+        toast.success("Signed in successfully");
+        router.replace("/dashboard");
+        router.refresh();
+      } catch (error) {
+        toast.error("Could not sign in", {
+          description:
+            error instanceof Error
+              ? error.message
+              : "Please check your connection and try again.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    })(event);
+  };
 
   const emailError = form.formState.errors.email?.message;
   const passwordError = form.formState.errors.password?.message;

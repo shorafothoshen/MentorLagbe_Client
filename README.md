@@ -2,8 +2,8 @@
 
 MentorLagbe tutoring platform client.
 
-Most pages use static demo content. Google sign-in/sign-up is wired through
-BetterAuth and MongoDB; email/password form submissions and payments remain demos.
+Most pages use static demo content. Google and email/password sign-in/sign-up are
+wired through BetterAuth and MongoDB; payments remain a demo.
 
 To enable Google OAuth locally, add the variables from `.env.example` to `.env`.
 Create a Google OAuth client and add
