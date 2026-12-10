@@ -1,23 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { ImageUploader } from "@/components/shared/ImageUploader";
+import { UserAvatar } from "@/components/auth/UserAvatar";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
-
-const mockProfile = {
-  name: "Demo User",
-  email: "hello@example.com",
-  phone: "+880 1712-345678",
-  bio: "I am passionate about helping students reach their learning goals.",
-  role: "Tutor",
-  plan: "Pro",
-} as const;
+import { authClient } from "@/lib/auth-client";
 
 const profileSchema = z.object({
   name: z
@@ -50,21 +43,61 @@ function FieldError({ children }: { children?: string }) {
 }
 
 export default function ProfilePage() {
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: mockProfile.name,
-      phone: mockProfile.phone,
-      bio: mockProfile.bio,
+      name: "",
+      phone: "",
+      bio: "",
     },
   });
+  const { reset } = form;
   const errors = form.formState.errors;
+  const userId = user?.id;
+  const userName = user?.name;
+  const userPhone = user?.phone;
+  const userBio = user?.bio;
 
-  const saveProfile = form.handleSubmit(async () => {
-    toast.success("Profile saved", {
-      description: "Your changes are saved in this local preview.",
+  useEffect(() => {
+    if (userName === undefined) return;
+
+    reset({
+      name: userName,
+      phone: userPhone ?? "",
+      bio: userBio ?? "",
     });
+  }, [reset, userId, userName, userPhone, userBio]);
+
+  const saveProfile = form.handleSubmit(async (values) => {
+    try {
+      const result = await authClient.updateUser(values);
+
+      if (result.error) {
+        toast.error("Could not save your profile", {
+          description: result.error.message,
+        });
+        return;
+      }
+
+      toast.success("Profile saved");
+    } catch (error) {
+      toast.error("Could not save your profile", {
+        description:
+          error instanceof Error
+            ? error.message
+            : "Please check your connection and try again.",
+      });
+    }
   });
+  const roleLabel =
+    user?.role === "admin"
+      ? "Admin"
+      : (user?.userRole ?? "student").replace(/^\w/, (letter) =>
+          letter.toUpperCase(),
+        );
+  const planLabel = user?.plan ?? "free";
 
   return (
     <>
@@ -85,11 +118,22 @@ export default function ProfilePage() {
 
         <div className="grid gap-7 px-5 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-9">
           <div className="-mt-20">
-            <ImageUploader label="Profile photo" />
+            <div className="flex flex-col items-center">
+              <UserAvatar
+                user={{
+                  name: user?.name ?? "User",
+                  image: user?.image,
+                }}
+                className="size-24 ring-4 ring-background"
+              />
+              <p className="mt-3 text-center text-sm font-semibold text-foreground">
+                {user?.name ?? "Your profile"}
+              </p>
+            </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <StatusBadge label={mockProfile.role} />
+              <StatusBadge label={roleLabel} />
               <span className="inline-flex h-6 items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 text-xs font-semibold text-primary">
-                {mockProfile.plan} plan
+                {planLabel} plan
               </span>
             </div>
           </div>
@@ -131,7 +175,7 @@ export default function ProfilePage() {
               <input
                 id="profile-email"
                 type="email"
-                value={mockProfile.email}
+                value={user?.email ?? ""}
                 readOnly
                 aria-readonly="true"
                 className={`${fieldClassName} cursor-not-allowed bg-muted/50 text-muted-foreground`}

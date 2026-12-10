@@ -8,9 +8,9 @@ import {
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   PlusCircle,
   ReceiptText,
-  UserRound,
   UsersRound,
   X,
 } from "lucide-react";
@@ -34,7 +34,11 @@ const navigationByRole: Record<
   student: {
     heading: "Student space",
     items: [
-      { label: "Overview", href: "/dashboard", Icon: LayoutDashboard },
+      {
+        label: "Overview",
+        href: "/dashboard/student",
+        Icon: LayoutDashboard,
+      },
       {
         label: "My Applications",
         href: "/dashboard/student/my-applications",
@@ -91,16 +95,12 @@ const navigationByRole: Record<
   },
 };
 
-const profileItem: NavItem = {
-  label: "Profile",
-  href: "/dashboard/profile",
-  Icon: UserRound,
-};
-
 type SidebarProps = {
   role: DashboardRole;
   collapsed: boolean;
   variant: "desktop" | "mobile";
+  isLoggingOut: boolean;
+  onLogout: () => void;
   onNavigate?: () => void;
 };
 
@@ -108,12 +108,14 @@ export function Sidebar({
   role,
   collapsed,
   variant,
+  isLoggingOut,
+  onLogout,
   onNavigate,
 }: SidebarProps) {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion() ?? false;
   const { heading, items } = navigationByRole[role];
-  const activeHref = [...items, profileItem]
+  const activeHref = items
     .filter(
       ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
     )
@@ -223,7 +225,30 @@ export function Sidebar({
             Account
           </p>
         )}
-        {renderNavItem(profileItem)}
+        <button
+          type="button"
+          onClick={onLogout}
+          disabled={isLoggingOut}
+          title={collapsed ? "Log out" : undefined}
+          aria-label={collapsed ? "Log out" : undefined}
+          className={`group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none ${
+            collapsed ? "justify-center px-0" : ""
+          }`}
+        >
+          <LogOut
+            className="size-[18px] shrink-0"
+            aria-hidden="true"
+          />
+          <span
+            className={`truncate transition-[opacity,width] duration-200 motion-reduce:transition-none ${
+              collapsed
+                ? "w-0 overflow-hidden opacity-0"
+                : "w-auto opacity-100"
+            }`}
+          >
+            {isLoggingOut ? "Signing out..." : "Log out"}
+          </span>
+        </button>
       </div>
     </aside>
   );

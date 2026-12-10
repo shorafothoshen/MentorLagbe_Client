@@ -117,7 +117,6 @@ export default function MyTuitionsPage() {
             onClick={() => setEditingTuitionId(tuition._id)}
           >
             <Pencil className="size-3.5" aria-hidden="true" />
-            Edit
           </Button>
           <Button
             type="button"
@@ -127,7 +126,6 @@ export default function MyTuitionsPage() {
             onClick={() => setDeletingTuitionId(tuition._id)}
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
-            Delete
           </Button>
         </div>
       ),

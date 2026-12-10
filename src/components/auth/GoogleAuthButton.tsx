@@ -24,7 +24,7 @@ export function GoogleAuthButton({
         provider: "google",
         callbackURL: "/dashboard",
         ...(mode === "sign-up" && role
-          ? { additionalData: { role } }
+          ? { additionalData: { userRole: role } }
           : {}),
       });
 

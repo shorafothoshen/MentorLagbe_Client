@@ -17,17 +17,19 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { UserAvatar } from "@/components/auth/UserAvatar";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollProgress } from "@/components/shared/ScrollProgress";
 import {
@@ -56,6 +58,7 @@ type NavUser = {
   name: string;
   email: string;
   image?: string | null;
+  userRole?: string;
   role?: string;
 };
 
@@ -88,17 +91,6 @@ function RoleBadge({ role }: { role: string }) {
   );
 }
 
-function UserAvatar({ user, className }: { user: NavUser; className?: string }) {
-  return (
-    <Avatar className={cn("size-10 ring-2 ring-primary/20", className)}>
-      <AvatarImage src={user.image ?? undefined} alt={user.name} className="object-cover" />
-      <AvatarFallback className="bg-gradient-to-br from-primary to-primary/70 font-semibold text-primary-foreground">
-        {user.name?.charAt(0).toUpperCase() || "U"}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
-
 type NavbarProps = {
   showProgress?: boolean;
 };
@@ -109,11 +101,12 @@ export function Navbar({ showProgress = true }: NavbarProps) {
   const { data: session, isPending } = authClient.useSession();
 
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   const user = session?.user as NavUser | undefined;
-  const role = user?.role ?? "student";
+  const role =
+    user?.userRole ??
+    (user?.role === "admin" || user?.role === "tutor" ? user.role : "student");
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -133,7 +126,6 @@ export function Navbar({ showProgress = true }: NavbarProps) {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          setProfileOpen(false);
           setSheetOpen(false);
           toast.success("Signed out successfully");
           router.push("/");
@@ -200,15 +192,67 @@ export function Navbar({ showProgress = true }: NavbarProps) {
               {isPending ? (
                 <Skeleton className="hidden size-10 rounded-full sm:block" />
               ) : user ? (
-                <button
-                  type="button"
-                  onClick={() => setProfileOpen(true)}
-                  aria-label="Open account menu"
-                  aria-haspopup="dialog"
-                  className="hidden rounded-full transition-transform sm:block hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
-                >
-                  <UserAvatar user={user} />
-                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Open account menu"
+                        className="hidden size-10 rounded-full transition-transform hover:scale-105 sm:inline-flex motion-reduce:transition-none"
+                      />
+                    }
+                  >
+                    <UserAvatar user={user} />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={8}
+                    className="min-w-60 rounded-2xl border border-border bg-popover p-1.5 shadow-xl"
+                  >
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="px-3 py-2.5">
+                        <span className="block truncate text-sm font-bold text-foreground">
+                          {user.name}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
+                          {user.email}
+                        </span>
+                        <RoleBadge role={role} />
+                      </DropdownMenuLabel>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="h-10 cursor-pointer rounded-xl px-3"
+                      onClick={() => router.push("/dashboard/profile")}
+                    >
+                      <UserCog
+                        className="size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="h-10 cursor-pointer rounded-xl px-3"
+                      onClick={() => router.push(`/dashboard/${role}`)}
+                    >
+                      <LayoutDashboard
+                        className="size-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      Dashboard
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="h-10 cursor-pointer rounded-xl px-3"
+                      onClick={handleLogout}
+                    >
+                      <LogOut className="size-4" aria-hidden="true" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
                 <div className="hidden items-center gap-1.5 sm:flex">
                   <Button
@@ -291,9 +335,9 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                         type="button"
                         onClick={() => {
                           setSheetOpen(false);
-                          setProfileOpen(true);
+                          router.push("/dashboard/profile");
                         }}
-                        aria-haspopup="dialog"
+                        aria-label="View profile"
                         className="flex w-full items-center gap-3 rounded-2xl border border-border/70 bg-muted/40 p-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <UserAvatar user={user} />
@@ -338,53 +382,6 @@ export function Navbar({ showProgress = true }: NavbarProps) {
         </nav>
       </header>
       <div aria-hidden="true" className="h-[88px]" />
-
-      {/* Account modal: opens when the user clicks the avatar */}
-      {user && (
-        <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
-          <DialogContent className="max-w-sm gap-0 overflow-hidden rounded-3xl p-0">
-            <DialogHeader className="items-center gap-3 border-b border-border/70 bg-gradient-to-b from-primary/10 to-transparent p-6 text-center">
-              <UserAvatar user={user} className="size-20 text-2xl ring-4" />
-              <div className="space-y-1">
-                <DialogTitle className="text-lg font-bold">{user.name}</DialogTitle>
-                <DialogDescription className="break-all">{user.email}</DialogDescription>
-              </div>
-              <RoleBadge role={role} />
-            </DialogHeader>
-
-            <div className="space-y-1 p-3">
-              <Button
-                render={<Link href="/dashboard/profile" />}
-                nativeButton={false}
-                variant="ghost"
-                className="h-12 w-full justify-start gap-3 rounded-xl px-4 text-base"
-                onClick={() => setProfileOpen(false)}
-              >
-                <UserCog className="size-4.5 text-muted-foreground" aria-hidden="true" />
-                Profile
-              </Button>
-              <Button
-                render={<Link href={`/dashboard/${role}`} />}
-                nativeButton={false}
-                variant="ghost"
-                className="h-12 w-full justify-start gap-3 rounded-xl px-4 text-base"
-                onClick={() => setProfileOpen(false)}
-              >
-                <LayoutDashboard className="size-4.5 text-muted-foreground" aria-hidden="true" />
-                Dashboard
-              </Button>
-              <Button
-                variant="ghost"
-                className="h-12 w-full justify-start gap-3 rounded-xl px-4 text-base text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={handleLogout}
-              >
-                <LogOut className="size-4.5" aria-hidden="true" />
-                Logout
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
     </>
   );
 }

@@ -7,6 +7,26 @@ const client = new MongoClient(process.env.MONGODB_DATABASE_URI as string);
 const db = client.db('Mentor_Lagbe');
 
 export const auth = betterAuth({
+  advanced: {
+    cookies: {
+      session_data: {
+        name: "session_jwt",
+        attributes: {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+        },
+      },
+    },
+  },
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 5 * 60,
+    },
+  },
   emailAndPassword:{
     enabled: true,
   },
@@ -21,15 +41,31 @@ export const auth = betterAuth({
     },
      user: {
         additionalFields: {
-            role: {
-                type: ["student", "tutor", "admin"],
+            userRole: {
+                type: ["student", "tutor"],
                 input: true,
                 defaultValue: "student",
+            },
+            phone: {
+                type: "string",
+                required: false,
+                input: true,
+            },
+            bio: {
+                type: "string",
+                required: false,
+                input: true,
+            },
+            plan: {
+                type: ["free", "pro"],
+                required: false,
+                input: false,
+                defaultValue: "free",
             },
         },
     },
      plugins: [
-        jwt(),
+        jwt({ sessionCookieCache: true }),
         admin() 
     ]
 });

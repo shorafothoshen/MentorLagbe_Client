@@ -50,10 +50,12 @@ export default function SignInPage() {
 
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const formElement = event.currentTarget;
+
     void form.handleSubmit(async () => {
       setIsLoading(true);
       try {
-        const formData = new FormData(event.currentTarget);
+        const formData = new FormData(formElement);
         const data = signInSchema.parse(
           Object.fromEntries(formData.entries()),
         );

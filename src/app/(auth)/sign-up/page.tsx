@@ -93,12 +93,48 @@ export default function SignUpPage() {
         const data = signUpSchema.parse(
           Object.fromEntries(formData.entries()),
         );
+        const selectedImage = formData.get("image");
+        let imageUrl: string | undefined;
+
+        if (selectedImage instanceof File && selectedImage.size > 0) {
+          const imageFormData = new FormData();
+          imageFormData.set("image", selectedImage);
+
+          const uploadResponse = await fetch("/api/upload/avatar", {
+            method: "POST",
+            body: imageFormData,
+          });
+          const uploadResult: unknown = await uploadResponse.json();
+
+          if (
+            typeof uploadResult !== "object" ||
+            uploadResult === null
+          ) {
+            throw new Error("The image upload service returned an invalid response.");
+          }
+
+          if (!uploadResponse.ok) {
+            const message =
+              "error" in uploadResult && typeof uploadResult.error === "string"
+                ? uploadResult.error
+                : "Could not upload the selected image.";
+            throw new Error(message);
+          }
+
+          if (!("url" in uploadResult) || typeof uploadResult.url !== "string") {
+            throw new Error("The image upload service did not return an image URL.");
+          }
+
+          imageUrl = uploadResult.url;
+        }
+
         const result = await authClient.signUp.email({
           name: data.fullName,
           email: data.email,
           password: data.password,
-          role: data.role,
-          callbackURL: "/dashboard",
+          userRole: data.role,
+          ...(imageUrl ? { image: imageUrl } : {}),
+          callbackURL: "/sign-in",
         });
 
         if (result.error) {
@@ -109,7 +145,7 @@ export default function SignUpPage() {
         }
 
         toast.success("Account created successfully");
-        router.replace("/dashboard");
+        router.replace("/sign-in");
         router.refresh();
       } catch (error) {
         toast.error("Could not create your account", {
@@ -227,6 +263,25 @@ export default function SignUpPage() {
               {passwordError}
             </FieldError>
           )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="sign-up-image"
+            className="mb-1.5 block text-sm font-semibold text-foreground"
+          >
+            Profile photo <span className="font-normal text-muted-foreground">(optional)</span>
+          </label>
+          <input
+            id="sign-up-image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="block w-full cursor-pointer rounded-xl border border-input bg-background text-sm text-muted-foreground file:mr-3 file:cursor-pointer file:border-0 file:bg-muted file:px-3.5 file:py-2.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted/70"
+          />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            JPEG, PNG, or WebP - up to 5 MB.
+          </p>
         </div>
 
         <fieldset
