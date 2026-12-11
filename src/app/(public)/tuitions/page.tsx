@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SearchX } from "lucide-react";
 
@@ -11,7 +11,9 @@ import {
 } from "@/components/tuition/TuitionFilters";
 import { TuitionCard } from "@/components/tuition/TuitionCard";
 import { Button } from "@/components/ui/Button";
-import { MOCK_TUITIONS } from "@/lib/mock-data";
+import { addBookmark, getTuitions } from "@/lib/api";
+import { toast } from "sonner";
+import type { Tuition } from "@/types/tuition";
 
 const RESULTS_PER_PAGE = 9;
 const INITIAL_FILTERS: TuitionFilterValues = {
@@ -21,15 +23,17 @@ const INITIAL_FILTERS: TuitionFilterValues = {
   mode: "",
 };
 
-const approvedTuitions = MOCK_TUITIONS.filter(
-  (tuition) => tuition.isActive && tuition.approvalStatus === "Approved"
-);
-
 export default function TuitionsPage() {
   const [filters, setFilters] =
     useState<TuitionFilterValues>(INITIAL_FILTERS);
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [tuitions, setTuitions] = useState<Tuition[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [savedTuitionIds, setSavedTuitionIds] = useState<string[]>([]);
   const prefersReducedMotion = useReducedMotion();
   const reduceMotion = prefersReducedMotion ?? false;
 
@@ -41,48 +45,52 @@ export default function TuitionsPage() {
     return () => window.clearTimeout(timeoutId);
   }, [filters.search]);
 
-  const filteredTuitions = useMemo(() => {
-    return approvedTuitions.filter((tuition) => {
-      const searchMatches =
-        !debouncedSearch ||
-        [
-          tuition.title,
-          tuition.subject,
-          tuition.classLevel,
-          tuition.location,
-          tuition.tutorName,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(debouncedSearch);
+  useEffect(() => {
+    const controller = new AbortController();
+    void getTuitions(
+      {
+        search: debouncedSearch,
+        subject: filters.subject,
+        classLevel: filters.classLevel,
+        mode: filters.mode,
+        page: currentPage,
+        limit: RESULTS_PER_PAGE,
+      },
+      controller.signal,
+    )
+      .then((result) => {
+        setTuitions(result.items);
+        setTotalCount(result.pagination.total);
+        setTotalPages(Math.max(result.pagination.totalPages, 1));
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setLoadError(
+          error instanceof Error ? error.message : "Could not load tuitions.",
+        );
+        setTuitions([]);
+        setTotalCount(0);
+        setTotalPages(1);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
 
-      return (
-        searchMatches &&
-        (!filters.subject || tuition.subject === filters.subject) &&
-        (!filters.classLevel || tuition.classLevel === filters.classLevel) &&
-        (!filters.mode || tuition.mode === filters.mode)
-      );
-    });
+    return () => controller.abort();
   }, [
+    currentPage,
     debouncedSearch,
     filters.classLevel,
     filters.mode,
     filters.subject,
   ]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredTuitions.length / RESULTS_PER_PAGE)
-  );
-  const visibleTuitions = filteredTuitions.slice(
-    (currentPage - 1) * RESULTS_PER_PAGE,
-    currentPage * RESULTS_PER_PAGE
-  );
-
   const handleFilterChange = (
     key: keyof TuitionFilterValues,
     value: string
   ) => {
+    setIsLoading(true);
+    setLoadError(null);
     setFilters((currentFilters) => ({
       ...currentFilters,
       [key]: value,
@@ -91,9 +99,32 @@ export default function TuitionsPage() {
   };
 
   const clearFilters = () => {
+    setIsLoading(true);
+    setLoadError(null);
     setFilters(INITIAL_FILTERS);
     setDebouncedSearch("");
     setCurrentPage(1);
+  };
+
+  const handlePageChange = (page: number) => {
+    setIsLoading(true);
+    setLoadError(null);
+    setCurrentPage(page);
+  };
+
+  const handleSaveTuition = async (tuitionId: string) => {
+    try {
+      await addBookmark(tuitionId);
+      setSavedTuitionIds((current) =>
+        current.includes(tuitionId) ? current : [...current, tuitionId],
+      );
+      toast.success("Tuition saved");
+    } catch (error) {
+      toast.error("Could not save this tuition", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const cardTransition = reduceMotion
@@ -128,8 +159,8 @@ export default function TuitionsPage() {
       >
         <TuitionFilters
           filters={filters}
-          resultCount={filteredTuitions.length}
-          totalCount={approvedTuitions.length}
+          resultCount={totalCount}
+          totalCount={totalCount}
           onFilterChange={handleFilterChange}
           onClear={clearFilters}
         />
@@ -137,8 +168,8 @@ export default function TuitionsPage() {
         <div className="mt-6">
           <div className="grid grid-cols-1 auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence initial={false} mode="popLayout">
-              {visibleTuitions.length > 0 ? (
-                visibleTuitions.map((tuition) => (
+              {tuitions.length > 0 ? (
+                tuitions.map((tuition) => (
                   <motion.div
                     key={tuition._id}
                     layout={!reduceMotion}
@@ -156,9 +187,17 @@ export default function TuitionsPage() {
                     transition={cardTransition}
                     className="h-full"
                   >
-                    <TuitionCard tuition={tuition} />
+                    <TuitionCard
+                      tuition={tuition}
+                      isSaved={savedTuitionIds.includes(tuition._id)}
+                      onSave={() => void handleSaveTuition(tuition._id)}
+                    />
                   </motion.div>
                 ))
+              ) : isLoading ? (
+                <div className="col-span-full rounded-3xl border border-dashed border-border bg-card/60 px-6 py-10 text-center text-sm text-muted-foreground">
+                  Loading tuitions...
+                </div>
               ) : (
                 <motion.div
                   key="empty"
@@ -198,11 +237,17 @@ export default function TuitionsPage() {
             </AnimatePresence>
           </div>
 
-          {filteredTuitions.length > 0 && (
+          {loadError && (
+            <p role="alert" className="mt-5 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+              {loadError}
+            </p>
+          )}
+
+          {totalCount > 0 && (
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={setCurrentPage}
+              onPageChange={handlePageChange}
             />
           )}
         </div>

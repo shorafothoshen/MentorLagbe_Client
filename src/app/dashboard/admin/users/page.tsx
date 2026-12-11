@@ -1,84 +1,66 @@
 "use client";
 
-import { useState } from "react";
-import { Select } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
   DataTable,
   type DataTableColumn,
 } from "@/components/dashboard/DataTable";
-import { MOCK_ADMIN_USERS, type AdminUser, type AdminUserRole } from "@/lib/mock-admin-data";
+import { RoleSelect } from "@/components/dashboard/RoleSelect";
+import { updateAdminUserRole, getAdminUsers } from "@/lib/api";
+import type { AdminUser, AdminUserRole } from "@/types/dashboard";
 
-const roleOptions: { label: AdminUserRole; value: AdminUserRole }[] = [
-  { label: "Student", value: "Student" },
-  { label: "Tutor", value: "Tutor" },
-  { label: "Admin", value: "Admin" },
-];
-
-function RoleSelect({
-  user,
-  onChange,
-}: {
-  user: AdminUser;
-  onChange: (userId: string, role: AdminUserRole) => void;
-}) {
-  return (
-    <Select.Root
-      items={roleOptions}
-      value={user.role}
-      onValueChange={(role) => {
-        const selectedRole = roleOptions.find((option) => option.value === role);
-        if (selectedRole) onChange(user.id, selectedRole.value);
-      }}
-    >
-      <Select.Trigger
-        aria-label={`Role for ${user.name}`}
-        className="flex h-9 min-w-32 items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm text-foreground outline-none transition-colors hover:border-primary/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
-      >
-        <Select.Value />
-        <Select.Icon className="text-muted-foreground">
-          <ChevronDown className="size-4" aria-hidden="true" />
-        </Select.Icon>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Positioner className="z-[70] outline-none" sideOffset={5}>
-          <Select.Popup className="min-w-(--anchor-width) overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10">
-            <Select.List className="p-1">
-              {roleOptions.map((option) => (
-                <Select.Item
-                  key={option.value}
-                  value={option.value}
-                  className="relative flex cursor-default items-center rounded-lg py-2 pr-9 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
-                >
-                  <Select.ItemText>{option.label}</Select.ItemText>
-                  <Select.ItemIndicator className="absolute right-3 inline-flex items-center justify-center">
-                    <Check className="size-4" aria-hidden="true" />
-                  </Select.ItemIndicator>
-                </Select.Item>
-              ))}
-            </Select.List>
-          </Select.Popup>
-        </Select.Positioner>
-      </Select.Portal>
-    </Select.Root>
-  );
-}
+const roleValues: Record<AdminUserRole, "student" | "tutor" | "admin"> = {
+  Student: "student",
+  Tutor: "tutor",
+  Admin: "admin",
+};
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState(MOCK_ADMIN_USERS);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const updateRole = (userId: string, role: AdminUserRole) => {
+  useEffect(() => {
+    let active = true;
+    void getAdminUsers()
+      .then(({ items }) => {
+        if (active) setUsers(items);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load users.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateRole = async (userId: string, role: AdminUserRole) => {
     const user = users.find((item) => item.id === userId);
     if (!user || user.role === role) return;
 
-    setUsers((current) =>
-      current.map((item) => (item.id === userId ? { ...item, role } : item)),
-    );
-    toast.success("User role updated", {
-      description: `${user.name} is now listed as ${role}.`,
-    });
+    try {
+      await updateAdminUserRole(userId, roleValues[role]);
+      setUsers((current) =>
+        current.map((item) => (item.id === userId ? { ...item, role } : item)),
+      );
+      toast.success("User role updated", {
+        description: `${user.name} is now listed as ${role}.`,
+      });
+    } catch (error) {
+      toast.error("Could not update user role", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const columns: DataTableColumn<AdminUser>[] = [
@@ -96,11 +78,17 @@ export default function AdminUsersPage() {
     <>
       <h1 className="text-3xl font-bold">Users</h1>
       <p className="muted mt-2">Review member accounts and update their roles.</p>
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
       <DataTable
         title={`${users.length} platform members`}
         columns={columns}
         rows={users}
         getRowKey={(user) => user.id}
+        isLoading={isLoading}
         emptyTitle="No users found"
         emptyDescription="New platform members will appear here."
       />

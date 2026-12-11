@@ -1,34 +1,54 @@
 "use client";
 
-import { useState } from "react";
-import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { CancelApplicationDialog } from "@/components/dashboard/CancelApplicationDialog";
 import {
   DataTable,
   type DataTableColumn,
 } from "@/components/dashboard/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
-import {
-  MOCK_STUDENT_APPLICATIONS,
-  type StudentApplication,
-} from "@/lib/mock-student-data";
-
-function formatStatus(status: StudentApplication["status"]) {
-  return status[0].toUpperCase() + status.slice(1);
-}
+import { deleteApplication, getStudentApplications } from "@/lib/api";
+import { formatStatus } from "@/lib/utils";
+import type { StudentApplication } from "@/types/dashboard";
 
 export default function MyApplicationsPage() {
-  const [applications, setApplications] = useState(
-    MOCK_STUDENT_APPLICATIONS,
-  );
+  const [applications, setApplications] = useState<StudentApplication[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelApplicationId, setCancelApplicationId] = useState<string | null>(
     null,
   );
   const applicationToCancel = applications.find(
     (application) => application.id === cancelApplicationId,
   );
+
+  useEffect(() => {
+    let active = true;
+    void getStudentApplications()
+      .then((records) => {
+        if (active) {
+          setApplications(records);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Could not load your applications.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const columns: DataTableColumn<StudentApplication>[] = [
     { key: "title", header: "Tuition Title" },
@@ -80,7 +100,7 @@ export default function MyApplicationsPage() {
     },
   ];
 
-  const confirmCancellation = () => {
+  const confirmCancellation = async () => {
     if (!applicationToCancel) {
       return;
     }
@@ -91,17 +111,21 @@ export default function MyApplicationsPage() {
       return;
     }
 
-    setApplications((currentApplications) =>
-      currentApplications.map((application) =>
-        application.id === applicationToCancel.id
-          ? { ...application, status: "cancelled" }
-          : application,
-      ),
-    );
-    setCancelApplicationId(null);
-    toast.success("Application cancelled", {
-      description: `Your application for “${applicationToCancel.title}” was cancelled.`,
-    });
+    try {
+      await deleteApplication(applicationToCancel.id);
+      setApplications((currentApplications) =>
+        currentApplications.filter(
+          (application) => application.id !== applicationToCancel.id,
+        ),
+      );
+      setCancelApplicationId(null);
+      toast.success("Application cancelled");
+    } catch (error) {
+      toast.error("Could not cancel this application", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   return (
@@ -110,56 +134,28 @@ export default function MyApplicationsPage() {
       <p className="muted mt-2">
         Review application details and check each tutor’s response.
       </p>
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
       <DataTable
         title="Application history"
         columns={columns}
         rows={applications}
         getRowKey={(application) => application.id}
-        emptyTitle="No applications yet"
-        emptyDescription="Apply to a tuition to keep track of it here."
+        emptyTitle={isLoading ? "Loading applications…" : "No applications yet"}
+        emptyDescription={isLoading ? "Your application history is loading." : "Apply to a tuition to keep track of it here."}
       />
 
-      <AlertDialog.Root
+      <CancelApplicationDialog
         open={cancelApplicationId !== null}
+        applicationTitle={applicationToCancel?.title}
         onOpenChange={(open) => {
           if (!open) setCancelApplicationId(null);
         }}
-      >
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-foreground/30 backdrop-blur-sm transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-[51] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl outline-none transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <AlertDialog.Title className="font-heading text-lg font-bold text-foreground">
-              Cancel this application?
-            </AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-sm leading-6 text-muted-foreground">
-              {applicationToCancel
-                ? `Your pending application for “${applicationToCancel.title}” will be marked as cancelled.`
-                : "This pending application will be marked as cancelled."}
-            </AlertDialog.Description>
-            <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
-              <AlertDialog.Close
-                render={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 rounded-full px-4"
-                  >
-                    Keep application
-                  </Button>
-                }
-              />
-              <Button
-                type="button"
-                variant="destructive"
-                className="h-10 rounded-full px-4"
-                onClick={confirmCancellation}
-              >
-                Cancel application
-              </Button>
-            </div>
-          </AlertDialog.Popup>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+        onConfirm={confirmCancellation}
+      />
     </>
   );
 }

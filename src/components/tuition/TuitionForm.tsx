@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -7,45 +8,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
+import { FieldError } from "@/components/shared/FieldError";
 import { ImageUploader } from "@/components/shared/ImageUploader";
-import type {
-  Tuition,
-  TuitionClassLevel,
-  TuitionMode,
-  TuitionSubject,
-} from "@/types/tuition";
-
-const subjectOptions = [
-  "Math",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "English",
-  "Programming",
-  "IELTS",
-  "Accounting",
-] as const satisfies readonly TuitionSubject[];
-
-const classLevelOptions = [
-  "Class 1",
-  "Class 2",
-  "Class 3",
-  "Class 4",
-  "Class 5",
-  "Class 6",
-  "Class 7",
-  "Class 8",
-  "Class 9",
-  "Class 10",
-  "Class 11",
-  "Class 12",
-  "HSC",
-  "Admission",
-  "University",
-  "IELTS Preparation",
-] as const satisfies readonly TuitionClassLevel[];
-
-const modeOptions = ["Online", "Offline"] as const satisfies readonly TuitionMode[];
+import { uploadImage } from "@/lib/api";
+import { CLASS_LEVELS, SUBJECTS, TUITION_MODES } from "@/types/tuition";
+import type { Tuition } from "@/types/tuition";
 
 const tuitionFormSchema = z.object({
   title: z
@@ -53,9 +20,9 @@ const tuitionFormSchema = z.object({
     .trim()
     .min(8, "Use at least 8 characters.")
     .max(100, "Keep the title under 100 characters."),
-  subject: z.enum(subjectOptions),
-  classLevel: z.enum(classLevelOptions),
-  mode: z.enum(modeOptions),
+  subject: z.enum(SUBJECTS),
+  classLevel: z.enum(CLASS_LEVELS),
+  mode: z.enum(TUITION_MODES),
   location: z
     .string()
     .trim()
@@ -88,17 +55,10 @@ export type TuitionFormValues = z.output<typeof tuitionFormSchema>;
 type TuitionFormProps = {
   initialValues?: Tuition;
   submitLabel?: string;
-  onSubmit?: (values: TuitionFormValues) => void | Promise<void>;
+  onSubmit: (
+    values: TuitionFormValues & { bannerImage: string },
+  ) => void | Promise<void>;
 };
-
-function FieldError({ children }: { children?: string }) {
-  if (!children) return null;
-  return (
-    <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
-      {children}
-    </p>
-  );
-}
 
 const fieldClassName =
   "mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
@@ -108,6 +68,7 @@ export function TuitionForm({
   submitLabel = "Post tuition",
   onSubmit,
 }: TuitionFormProps) {
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const form = useForm<TuitionFormInput, unknown, TuitionFormValues>({
     resolver: zodResolver(tuitionFormSchema),
     defaultValues: {
@@ -123,14 +84,20 @@ export function TuitionForm({
   });
 
   const submitForm = form.handleSubmit(async (values) => {
-    if (onSubmit) {
-      await onSubmit(values);
-      return;
+    try {
+      const bannerImage = selectedImage
+        ? await uploadImage(selectedImage)
+        : initialValues?.bannerImage;
+      if (!bannerImage) {
+        throw new Error("Choose a tuition banner image before saving.");
+      }
+      await onSubmit({ ...values, bannerImage });
+    } catch (error) {
+      toast.error("Could not save this tuition", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
     }
-
-    toast.success("Tuition preview saved", {
-      description: "Your form details are ready in this local preview.",
-    });
   });
 
   const errors = form.formState.errors;
@@ -172,7 +139,7 @@ export function TuitionForm({
             {...form.register("subject")}
             className={fieldClassName}
           >
-            {subjectOptions.map((subject) => (
+            {SUBJECTS.map((subject) => (
               <option key={subject} value={subject}>
                 {subject}
               </option>
@@ -194,7 +161,7 @@ export function TuitionForm({
             {...form.register("classLevel")}
             className={fieldClassName}
           >
-            {classLevelOptions.map((classLevel) => (
+            {CLASS_LEVELS.map((classLevel) => (
               <option key={classLevel} value={classLevel}>
                 {classLevel}
               </option>
@@ -216,7 +183,7 @@ export function TuitionForm({
             {...form.register("mode")}
             className={fieldClassName}
           >
-            {modeOptions.map((mode) => (
+            {TUITION_MODES.map((mode) => (
               <option key={mode} value={mode}>
                 {mode}
               </option>
@@ -302,7 +269,12 @@ export function TuitionForm({
           <p className="mb-2 block text-sm font-semibold text-foreground">
             Tuition image
           </p>
-          <ImageUploader label="Tuition banner image" shape="banner" />
+          <ImageUploader
+            label="Tuition banner image"
+            shape="banner"
+            initialImage={initialValues?.bannerImage}
+            onFileSelect={setSelectedImage}
+          />
         </div>
       </div>
 

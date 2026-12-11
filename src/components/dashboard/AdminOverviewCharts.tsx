@@ -13,22 +13,19 @@ import {
   YAxis,
 } from "recharts";
 
-import {
-  MOCK_ADMIN_USERS,
-  MOCK_REVENUE_BY_MONTH,
-  type AdminUserRole,
-} from "@/lib/mock-admin-data";
+import type { AdminUserRole } from "@/types/dashboard";
+
+type AdminOverviewChartsProps = {
+  totalUsers: number;
+  usersByRole: Record<"student" | "tutor" | "admin", number>;
+  revenueByMonth: { month: string; revenue: number }[];
+};
 
 const roleColors: Record<AdminUserRole, string> = {
   Student: "var(--primary)",
   Tutor: "var(--accent)",
   Admin: "var(--muted-foreground)",
 };
-
-const roleCounts = (["Student", "Tutor", "Admin"] as const).map((role) => ({
-  role,
-  users: MOCK_ADMIN_USERS.filter((user) => user.role === role).length,
-}));
 
 const formatCurrency = (amount: number) =>
   `৳${new Intl.NumberFormat("en-BD").format(amount)}`;
@@ -41,7 +38,17 @@ const tooltipStyle = {
   boxShadow: "0 10px 30px rgb(0 0 0 / 0.12)",
 };
 
-export function AdminOverviewCharts() {
+export function AdminOverviewCharts({
+  totalUsers,
+  usersByRole,
+  revenueByMonth,
+}: AdminOverviewChartsProps) {
+  const roleCounts = [
+    { role: "Student" as const, users: usersByRole.student },
+    { role: "Tutor" as const, users: usersByRole.tutor },
+    { role: "Admin" as const, users: usersByRole.admin },
+  ];
+
   return (
     <div className="mt-7 grid gap-5 xl:grid-cols-[1.4fr_1fr]">
       <section className="min-w-0 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
@@ -56,7 +63,7 @@ export function AdminOverviewCharts() {
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={MOCK_REVENUE_BY_MONTH}
+              data={revenueByMonth}
               margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
             >
               <CartesianGrid
@@ -132,7 +139,7 @@ export function AdminOverviewCharts() {
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-heading text-3xl font-extrabold tracking-tight text-foreground">
-              {MOCK_ADMIN_USERS.length}
+              {totalUsers}
             </span>
             <span className="text-xs text-muted-foreground">members</span>
           </div>

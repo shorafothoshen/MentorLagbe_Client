@@ -1,28 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { Dialog } from "@base-ui/react/dialog";
-import { Pencil, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { DeleteTuitionDialog } from "@/components/dashboard/DeleteTuitionDialog";
 import {
   DataTable,
   type DataTableColumn,
 } from "@/components/dashboard/DataTable";
+import { EditTuitionDialog } from "@/components/dashboard/EditTuitionDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/switch";
-import { TuitionForm } from "@/components/tuition/TuitionForm";
 import type { Tuition } from "@/types/tuition";
-import { MOCK_TUTOR_TUITIONS } from "@/lib/mock-tutor-data";
-
-function formatStatus(status: Tuition["approvalStatus"]) {
-  return status;
-}
+import {
+  deleteTuition as deleteTuitionRequest,
+  getMyTuitions,
+  setTuitionActive,
+  updateTuition as updateTuitionRequest,
+} from "@/lib/api";
 
 export default function MyTuitionsPage() {
-  const [tuitions, setTuitions] = useState(MOCK_TUTOR_TUITIONS);
+  const [tuitions, setTuitions] = useState<Tuition[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingTuitionId, setEditingTuitionId] = useState<string | null>(null);
   const [deletingTuitionId, setDeletingTuitionId] = useState<string | null>(
     null,
@@ -34,52 +36,74 @@ export default function MyTuitionsPage() {
     (tuition) => tuition._id === deletingTuitionId,
   );
 
-  const toggleTuition = (tuitionId: string, isActive: boolean) => {
-    setTuitions((current) =>
-      current.map((tuition) =>
-        tuition._id === tuitionId ? { ...tuition, isActive } : tuition,
-      ),
-    );
-    toast.success(isActive ? "Tuition opened" : "Tuition closed", {
-      description: "The listing status was updated in this preview.",
-    });
+  useEffect(() => {
+    let active = true;
+    void getMyTuitions()
+      .then((result) => {
+        if (active) setTuitions(result);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load tuitions.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleTuition = async (tuitionId: string, isActive: boolean) => {
+    try {
+      const updatedTuition = await setTuitionActive(tuitionId, isActive);
+      setTuitions((current) =>
+        current.map((tuition) =>
+          tuition._id === tuitionId ? updatedTuition : tuition,
+        ),
+      );
+      toast.success(isActive ? "Tuition opened" : "Tuition closed");
+    } catch (error) {
+      toast.error("Could not update tuition status", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
-  const updateTuition = (values: {
-    title: string;
-    subject: Tuition["subject"];
-    classLevel: Tuition["classLevel"];
-    mode: Tuition["mode"];
-    location: string;
-    monthlyFee: number;
-    daysPerWeek: number;
-    description: string;
-  }) => {
+  const updateTuition = async (
+    values: Parameters<typeof updateTuitionRequest>[1],
+  ) => {
     if (!editingTuition) return;
-
+    const updatedTuition = await updateTuitionRequest(editingTuition._id, values);
     setTuitions((current) =>
       current.map((tuition) =>
-        tuition._id === editingTuition._id
-          ? { ...tuition, ...values }
-          : tuition,
+        tuition._id === editingTuition._id ? updatedTuition : tuition,
       ),
     );
     setEditingTuitionId(null);
-    toast.success("Tuition updated", {
-      description: "Your changes are saved in this preview.",
-    });
+    toast.success("Tuition updated");
   };
 
-  const deleteTuition = () => {
+  const deleteTuition = async () => {
     if (!deletingTuition) return;
 
-    setTuitions((current) =>
-      current.filter((tuition) => tuition._id !== deletingTuition._id),
-    );
-    setDeletingTuitionId(null);
-    toast.success("Tuition deleted", {
-      description: `“${deletingTuition.title}” was removed from your listings.`,
-    });
+    try {
+      await deleteTuitionRequest(deletingTuition._id);
+      setTuitions((current) =>
+        current.filter((tuition) => tuition._id !== deletingTuition._id),
+      );
+      setDeletingTuitionId(null);
+      toast.success("Tuition deleted");
+    } catch (error) {
+      toast.error("Could not delete tuition", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const columns: DataTableColumn<Tuition>[] = [
@@ -88,7 +112,7 @@ export default function MyTuitionsPage() {
       key: "approvalStatus",
       header: "Approval status",
       cell: (tuition) => (
-        <StatusBadge label={formatStatus(tuition.approvalStatus)} />
+        <StatusBadge label={tuition.approvalStatus} />
       ),
     },
     {
@@ -138,100 +162,36 @@ export default function MyTuitionsPage() {
       <p className="muted mt-2">
         Manage each listing, its approval status, and visibility.
       </p>
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
       <DataTable
         title="Tuition listings"
         columns={columns}
         rows={tuitions}
         getRowKey={(tuition) => tuition._id}
-        emptyTitle="No tuition posts yet"
-        emptyDescription="Post a tuition to start connecting with students."
+        emptyTitle={isLoading ? "Loading tuition posts…" : "No tuition posts yet"}
+        emptyDescription={isLoading ? "Your listings are loading." : "Post a tuition to start connecting with students."}
       />
 
-      <Dialog.Root
-        open={Boolean(editingTuition)}
+      <EditTuitionDialog
+        tuition={editingTuition}
         onOpenChange={(open) => {
           if (!open) setEditingTuitionId(null);
         }}
-      >
-        <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-foreground/30 backdrop-blur-sm transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-[51] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-2xl outline-none transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:p-7">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <Dialog.Title className="font-heading text-xl font-bold text-foreground">
-                  Edit tuition
-                </Dialog.Title>
-                <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-                  Update the details of this listing.
-                </Dialog.Description>
-              </div>
-              <Dialog.Close
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Close edit tuition dialog"
-                    className="shrink-0 rounded-full"
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                }
-              />
-            </div>
-            {editingTuition && (
-              <TuitionForm
-                key={editingTuition._id}
-                initialValues={editingTuition}
-                submitLabel="Save changes"
-                onSubmit={updateTuition}
-              />
-            )}
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>
+        onSubmit={updateTuition}
+      />
 
-      <AlertDialog.Root
+      <DeleteTuitionDialog
         open={Boolean(deletingTuition)}
+        tuitionTitle={deletingTuition?.title}
         onOpenChange={(open) => {
           if (!open) setDeletingTuitionId(null);
         }}
-      >
-        <AlertDialog.Portal>
-          <AlertDialog.Backdrop className="fixed inset-0 z-[60] bg-foreground/30 backdrop-blur-sm transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-[61] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl outline-none transition duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <AlertDialog.Title className="font-heading text-lg font-bold text-foreground">
-              Delete this tuition?
-            </AlertDialog.Title>
-            <AlertDialog.Description className="mt-2 text-sm leading-6 text-muted-foreground">
-              {deletingTuition
-                ? `“${deletingTuition.title}” will be removed from your listings.`
-                : "This tuition will be removed from your listings."}
-            </AlertDialog.Description>
-            <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
-              <AlertDialog.Close
-                render={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10 rounded-full px-4"
-                  >
-                    Keep tuition
-                  </Button>
-                }
-              />
-              <Button
-                type="button"
-                variant="destructive"
-                className="h-10 rounded-full px-4"
-                onClick={deleteTuition}
-              >
-                Delete tuition
-              </Button>
-            </div>
-          </AlertDialog.Popup>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+        onConfirm={deleteTuition}
+      />
     </>
   );
 }

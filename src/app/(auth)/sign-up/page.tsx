@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { FieldError } from "@/components/shared/FieldError";
 import { authClient } from "@/lib/auth-client";
 
 const signUpSchema = z.object({
@@ -48,18 +49,6 @@ const roleOptions: {
     description: "Share your expertise with learners.",
   },
 ];
-
-function FieldError({ id, children }: { id: string; children: string }) {
-  return (
-    <p
-      id={id}
-      role="alert"
-      className="mt-1.5 text-xs font-medium text-destructive"
-    >
-      {children}
-    </p>
-  );
-}
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -100,7 +89,7 @@ export default function SignUpPage() {
           const imageFormData = new FormData();
           imageFormData.set("image", selectedImage);
 
-          const uploadResponse = await fetch("/api/upload/avatar", {
+          const uploadResponse = await fetch("/api/upload/image", {
             method: "POST",
             body: imageFormData,
           });

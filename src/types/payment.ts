@@ -1,24 +1,12 @@
-export type PaymentStatus = "Pending" | "Completed" | "Failed" | "Refunded";
-export type PaymentMethod = "bKash" | "Nagad" | "Bank card";
-
-export type Payment = {
+export type PaymentRecord = {
   _id: string;
-  reference: string;
-  applicationId: string;
-  tuitionId: string;
-  payerId: string;
-  payerName: string;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+  planName: string;
   amount: number;
-  currency: "BDT";
-  status: PaymentStatus;
-  paymentMethod: PaymentMethod;
-  createdAt: string;
-};
-
-export type DemoPaymentStatus = "Pending" | "Completed" | "Cancelled";
-
-export type DemoPayment = {
-  reference: string;
-  amount: string;
-  status: DemoPaymentStatus;
+  currency: string;
+  transactionId: string;
+  paymentStatus: string;
+  paidAt: string | null;
 };

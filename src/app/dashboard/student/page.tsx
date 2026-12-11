@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BookOpenCheck,
@@ -15,9 +18,11 @@ import { StatsCard } from "@/components/dashboard/StatsCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import {
-  MOCK_STUDENT_APPLICATIONS,
-  type StudentApplication,
-} from "@/lib/mock-student-data";
+  getStudentApplications,
+} from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
+import { formatStatus } from "@/lib/utils";
+import type { StudentApplication } from "@/types/dashboard";
 
 const recentApplicationColumns: DataTableColumn<StudentApplication>[] = [
   { key: "title", header: "Tuition Title" },
@@ -25,26 +30,53 @@ const recentApplicationColumns: DataTableColumn<StudentApplication>[] = [
   {
     key: "status",
     header: "Status",
-    cell: (row) => (
-      <StatusBadge
-        label={row.status[0].toUpperCase() + row.status.slice(1)}
-      />
-    ),
+    cell: (row) => <StatusBadge label={formatStatus(row.status)} />,
   },
 ];
 
 export default function StudentDashboardPage() {
-  const acceptedCount = MOCK_STUDENT_APPLICATIONS.filter(
+  const { data: session } = authClient.useSession();
+  const [applications, setApplications] = useState<StudentApplication[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getStudentApplications()
+      .then((records) => {
+        if (active) setApplications(records);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Could not load your dashboard.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const acceptedCount = applications.filter(
     (application) => application.status === "accepted",
   ).length;
-  const pendingCount = MOCK_STUDENT_APPLICATIONS.filter(
+  const pendingCount = applications.filter(
     (application) => application.status === "pending",
   ).length;
+  const userName = session?.user.name ?? "Student";
+  const firstName = userName.trim().split(/\s+/)[0] || "Student";
+  const plan = session?.user.plan ?? "free";
 
   return (
     <>
       <p className="eyebrow">Student overview</p>
-      <h1 className="mt-2 text-3xl font-bold">Good morning, Ayesha</h1>
+      <h1 className="mt-2 text-3xl font-bold">Welcome, {firstName}</h1>
       <p className="muted mt-2">
         Here is a snapshot of your learning journey.
       </p>
@@ -52,7 +84,7 @@ export default function StudentDashboardPage() {
       <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Total Applied"
-          value={MOCK_STUDENT_APPLICATIONS.length}
+          value={isLoading ? "—" : applications.length}
           icon={ClipboardList}
           description="All-time applications"
         />
@@ -70,7 +102,7 @@ export default function StudentDashboardPage() {
         />
         <StatsCard
           title="Current Plan"
-          value="Free"
+          value={plan === "pro" ? "Pro" : "Free"}
           icon={BookOpenCheck}
           description="Student account"
         />
@@ -85,31 +117,40 @@ export default function StudentDashboardPage() {
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              Student Pro
+              {plan === "pro" ? "Student Pro active" : "Student Pro"}
             </span>
             <h2 className="mt-3 font-heading text-xl font-bold tracking-tight sm:text-2xl">
               Make your next learning match happen sooner
             </h2>
             <p className="mt-2 text-sm leading-6 text-primary-foreground/80">
-              Get priority booking and unlimited saved tuitions with Student
-              Pro.
+              {plan === "pro"
+                ? "Your Pro membership is active."
+                : "Get priority booking and unlimited saved tuitions with Student Pro."}
             </p>
           </div>
-          <Button
-            render={<Link href="/pricing" />}
-            nativeButton={false}
-            className="h-11 shrink-0 rounded-full bg-background px-5 font-semibold text-foreground hover:bg-background/90"
-          >
-            Explore plans
-          </Button>
+          {plan !== "pro" && (
+            <Button
+              render={<Link href="/pricing" />}
+              nativeButton={false}
+              className="h-11 shrink-0 rounded-full bg-background px-5 font-semibold text-foreground hover:bg-background/90"
+            >
+              Explore plans
+            </Button>
+          )}
         </div>
       </section>
 
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
       <DataTable
         title="Recent applications"
         columns={recentApplicationColumns}
-        rows={MOCK_STUDENT_APPLICATIONS.slice(0, 3)}
+        rows={applications.slice(0, 3)}
         getRowKey={(application) => application.id}
+        isLoading={isLoading}
       />
     </>
   );

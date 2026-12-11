@@ -37,7 +37,7 @@ export default function PaymentCancelPage() {
           </motion.div>
 
           <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-amber-700 uppercase dark:text-amber-300">
-            Demo payment state
+            Checkout cancelled
           </p>
           <h1
             id="payment-cancel-title"
@@ -46,8 +46,8 @@ export default function PaymentCancelPage() {
             Payment not completed
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-            No worries — you can review the plans and try again whenever
-            you’re ready. This is a design preview; no payment was attempted.
+            No payment was completed. You can review the plans and start a
+            secure Stripe checkout whenever you’re ready.
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

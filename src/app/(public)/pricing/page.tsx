@@ -1,5 +1,4 @@
-import { Check, X } from "lucide-react";
-
+import { PlanValue } from "@/components/pricing/PlanValue";
 import { PricingSection } from "@/components/home/PricingSection";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import {
@@ -51,7 +50,7 @@ const faqs = [
   {
     question: "Can I subscribe or manage a payment here?",
     answer:
-      "This page is a design preview. The Subscribe with Stripe buttons are not connected to billing or payment processing yet.",
+      "Pro subscriptions use Stripe Checkout. Your Pro plan is activated after Stripe confirms the payment.",
   },
   {
     question: "Which plan should I choose?",
@@ -59,34 +58,6 @@ const faqs = [
       "Choose the Student tab if you are looking for a tutor, or the Tutor tab if you teach. You can compare the free and Pro features above before deciding.",
   },
 ];
-
-function PlanValue({
-  value,
-  price = false,
-}: {
-  value: string | null;
-  price?: boolean;
-}) {
-  if (!value) {
-    return (
-      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <X className="size-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />
-        <span>Not included</span>
-      </span>
-    );
-  }
-
-  if (price) {
-    return <span className="text-sm font-semibold text-foreground">{value}</span>;
-  }
-
-  return (
-    <span className="inline-flex items-center gap-2 text-sm text-foreground">
-      <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
-      <span>{value}</span>
-    </span>
-  );
-}
 
 export default function PricingPage() {
   return (
@@ -177,8 +148,8 @@ export default function PricingPage() {
             </div>
           </div>
           <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-            Prices and payment actions are a visual preview and do not process
-            payments.
+            Secure checkout is handled by Stripe. A Pro subscription costs
+            $10/month for students and $15/month for tutors.
           </p>
         </div>
       </section>

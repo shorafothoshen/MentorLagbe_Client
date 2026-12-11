@@ -1,6 +1,7 @@
 import type { Key, ReactNode } from "react";
 
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Shimmer } from "@/components/shared/Shimmer";
 import {
   Table,
   TableBody,
@@ -30,12 +31,7 @@ type DataTableProps<T extends object> = {
 const skeletonRowCount = 4;
 
 function SkeletonLine({ className = "" }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`dashboard-shimmer block h-4 rounded-md ${className}`}
-    />
-  );
+  return <Shimmer className={`block h-4 ${className}`} />;
 }
 
 function renderCell<T extends object>(

@@ -20,7 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { CLASS_LEVELS, SUBJECTS } from "@/lib/mock-data";
+import { CLASS_LEVELS, SUBJECTS } from "@/types/tuition";
 
 export type TuitionFilterValues = {
   search: string;

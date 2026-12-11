@@ -1,20 +1,4 @@
-import type { CSSProperties } from "react";
-
-function Shimmer({
-  className = "",
-  style,
-}: {
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`dashboard-shimmer rounded-md ${className}`}
-      style={style}
-    />
-  );
-}
+import { Shimmer } from "@/components/shared/Shimmer";
 
 function MobileRowSkeleton() {
   return (

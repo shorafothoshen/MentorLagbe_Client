@@ -1,42 +1,88 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
   DataTable,
   type DataTableColumn,
 } from "@/components/dashboard/DataTable";
+import {
+  TuitionStatusFilter,
+  type TuitionStatusFilterValue,
+} from "@/components/dashboard/TuitionStatusFilter";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import {
-  MOCK_ADMIN_TUITIONS,
-  type AdminTuition,
-  type AdminTuitionStatus,
-} from "@/lib/mock-admin-data";
+  getAdminTuitions,
+  updateAdminTuitionApproval,
+} from "@/lib/api";
+import { formatCurrency } from "@/lib/utils";
+import type {
+  AdminTuition,
+  AdminTuitionStatus,
+} from "@/types/dashboard";
 
-type TuitionFilter = "All" | AdminTuitionStatus;
-
-const filters: TuitionFilter[] = ["All", "Pending", "Approved", "Rejected"];
+const approvalValues: Record<
+  Exclude<AdminTuitionStatus, "Pending">,
+  "approved" | "rejected"
+> = {
+  Approved: "approved",
+  Rejected: "rejected",
+};
 
 export default function AdminTuitionsPage() {
-  const [tuitions, setTuitions] = useState(MOCK_ADMIN_TUITIONS);
-  const [filter, setFilter] = useState<TuitionFilter>("All");
+  const [tuitions, setTuitions] = useState<AdminTuition[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<TuitionStatusFilterValue>("All");
+
+  useEffect(() => {
+    let active = true;
+    void getAdminTuitions()
+      .then(({ items }) => {
+        if (active) setTuitions(items);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load tuitions.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredTuitions =
     filter === "All"
       ? tuitions
       : tuitions.filter((tuition) => tuition.status === filter);
 
-  const updateStatus = (tuition: AdminTuition, status: AdminTuitionStatus) => {
-    setTuitions((current) =>
-      current.map((item) =>
-        item.id === tuition.id ? { ...item, status } : item,
-      ),
-    );
-    toast.success(`Tuition ${status.toLowerCase()}`, {
-      description: tuition.title,
-    });
+  const updateStatus = async (tuition: AdminTuition, status: AdminTuitionStatus) => {
+    try {
+      const updated = await updateAdminTuitionApproval(
+        tuition.id,
+        approvalValues[status as Exclude<AdminTuitionStatus, "Pending">],
+      );
+      setTuitions((current) =>
+        current.map((item) =>
+          item.id === tuition.id ? updated : item,
+        ),
+      );
+      toast.success(`Tuition ${status.toLowerCase()}`, {
+        description: tuition.title,
+      });
+    } catch (error) {
+      toast.error("Could not update tuition approval", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const columns: DataTableColumn<AdminTuition>[] = [
@@ -54,7 +100,7 @@ export default function AdminTuitionsPage() {
     {
       key: "monthlyFee",
       header: "Monthly Fee",
-      cell: (tuition) => `৳${new Intl.NumberFormat("en-BD").format(tuition.monthlyFee)}`,
+      cell: (tuition) => formatCurrency(tuition.monthlyFee),
     },
     {
       key: "status",
@@ -97,39 +143,34 @@ export default function AdminTuitionsPage() {
     <>
       <h1 className="text-3xl font-bold">Tuition moderation</h1>
       <p className="muted mt-2">Review and manage tuition listings submitted by tutors.</p>
-      <div
-        className="mt-6 flex flex-wrap gap-2"
-        role="group"
-        aria-label="Filter tuitions by status"
-      >
-        {filters.map((status) => {
-          const count =
-            status === "All"
-              ? tuitions.length
-              : tuitions.filter((tuition) => tuition.status === status).length;
-
-          return (
-            <Button
-              key={status}
-              type="button"
-              variant={filter === status ? "default" : "outline"}
-              aria-pressed={filter === status}
-              onClick={() => setFilter(status)}
-              className="h-9 rounded-full px-4"
-            >
-              {status} <span className="ml-1 opacity-75">{count}</span>
-            </Button>
-          );
-        })}
-      </div>
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
+      <TuitionStatusFilter
+        active={filter}
+        counts={{
+          All: tuitions.length,
+          Pending: tuitions.filter((tuition) => tuition.status === "Pending")
+            .length,
+          Approved: tuitions.filter((tuition) => tuition.status === "Approved")
+            .length,
+          Rejected: tuitions.filter((tuition) => tuition.status === "Rejected")
+            .length,
+        }}
+        onChange={setFilter}
+      />
       <DataTable
         title={`${filteredTuitions.length} ${filter === "All" ? "" : filter.toLowerCase() + " "}listings`}
         columns={columns}
         rows={filteredTuitions}
         getRowKey={(tuition) => tuition.id}
+        isLoading={isLoading}
         emptyTitle="No listings in this queue"
         emptyDescription="Choose another status filter to see more listings."
       />
     </>
   );
 }
+

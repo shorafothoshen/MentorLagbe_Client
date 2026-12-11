@@ -1,16 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { TuitionForm } from "@/components/tuition/TuitionForm";
 import { Button } from "@/components/ui/Button";
-import { MOCK_TUTOR_TUITIONS } from "@/lib/mock-tutor-data";
+import { createTuition, getMyTuitions } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 const freePlanActiveLimit = 2;
 
 export default function PostTuitionPage() {
-  const activeCount = MOCK_TUTOR_TUITIONS.filter(
-    (tuition) => tuition.isActive,
-  ).length;
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const [activeCount, setActiveCount] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getMyTuitions()
+      .then((tuitions) => {
+        if (active) {
+          setActiveCount(tuitions.filter((tuition) => tuition.isActive).length);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : "Could not load your posts.",
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isPro = session?.user.plan === "pro";
+  const handleSubmit = async (
+    values: Parameters<typeof createTuition>[0],
+  ) => {
+    await createTuition(values);
+    toast.success("Tuition submitted for admin approval.");
+    router.push("/dashboard/tutor/my-tuitions");
+  };
 
   return (
     <>
@@ -27,11 +63,14 @@ export default function PostTuitionPage() {
           </span>
           <div>
             <p className="font-semibold text-foreground">
-              Free plan: {activeCount} of {freePlanActiveLimit} active posts
+              {isPro
+                ? `${activeCount ?? "…"} active posts · Pro plan`
+                : `Free plan: ${activeCount ?? "…"} of ${freePlanActiveLimit} active posts`}
             </p>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              Free includes up to {freePlanActiveLimit} active tuition posts.
-              Upgrade to Pro for unlimited posts and a verified badge.
+              {isPro
+                ? "Your Pro plan allows unlimited tuition posts."
+                : `Free includes up to ${freePlanActiveLimit} active tuition posts. Upgrade to Pro for unlimited posts.`}
             </p>
           </div>
         </div>
@@ -46,7 +85,12 @@ export default function PostTuitionPage() {
         </Button>
       </aside>
 
-      <TuitionForm />
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
+      <TuitionForm onSubmit={handleSubmit} />
     </>
   );
 }

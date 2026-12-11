@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
+import { submitApplication } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import type { Tuition } from "@/types/tuition";
 import type { UserRole } from "@/types/user";
 import { cn } from "@/lib/utils";
@@ -48,16 +50,22 @@ const confettiPieces = [
 
 export function ApplyModal({
   tuition,
-  role,
   className,
 }: {
   tuition: Tuition;
-  role: UserRole | null;
   className?: string;
 }) {
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const reduceMotion = useReducedMotion() ?? false;
+  const role: UserRole | null = session
+    ? session.user.role === "admin"
+      ? "admin"
+      : session.user.userRole === "tutor"
+        ? "tutor"
+        : "student"
+    : null;
   const form = useForm<ApplicationFormValues>({
     resolver: zodResolver(applicationSchema),
     defaultValues: {
@@ -75,18 +83,37 @@ export function ApplyModal({
     setIsOpen(nextOpen);
   };
 
-  const submitApplication = form.handleSubmit(() => {
-    // TODO: replace with API.
-    setIsSubmitted(true);
-    toast.success("Application preview ready", {
-      description: `Your details for ${tuition.title} are ready.`,
-    });
+  const sendApplication = form.handleSubmit(async (values) => {
+    try {
+      await submitApplication({
+        tuitionId: tuition._id,
+        ...values,
+        learningNote: values.learningNote,
+      });
+      setIsSubmitted(true);
+      toast.success("Application sent", {
+        description: `Your application for ${tuition.title} was sent to the tutor.`,
+      });
+    } catch (error) {
+      toast.error("Could not send your application", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   });
 
   const triggerClassName = cn(
     "h-11 w-full rounded-full font-semibold",
     className
   );
+
+  if (isSessionPending) {
+    return (
+      <Button type="button" disabled className={triggerClassName}>
+        Checking account...
+      </Button>
+    );
+  }
 
   if (role === null) {
     return (
@@ -231,7 +258,7 @@ export function ApplyModal({
             ) : (
               <motion.form
                 key="application-form"
-                onSubmit={submitApplication}
+                onSubmit={sendApplication}
                 initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
@@ -341,7 +368,9 @@ export function ApplyModal({
                   disabled={form.formState.isSubmitting}
                   className="mt-2 h-11 w-full rounded-full font-semibold"
                 >
-                  Send application
+                  {form.formState.isSubmitting
+                    ? "Sending application..."
+                    : "Send application"}
                 </Button>
               </motion.form>
             )}

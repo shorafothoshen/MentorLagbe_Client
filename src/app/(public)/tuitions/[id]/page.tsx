@@ -9,12 +9,29 @@ import {
   MapPin,
   MonitorPlay,
 } from "lucide-react";
+import { z } from "zod";
 
 import { ApplyModal } from "@/components/tuition/ApplyModal";
-import { MOCK_TUITIONS, MOCK_USERS } from "@/lib/mock-data";
-import type { UserRole } from "@/types/user";
+import { CLASS_LEVELS, SUBJECTS, TUITION_MODES } from "@/types/tuition";
+import type { Tuition } from "@/types/tuition";
 
-const demoRole: UserRole | null = "student";
+const tuitionSchema = z.object({
+  _id: z.string(),
+  title: z.string(),
+  subject: z.enum(SUBJECTS),
+  classLevel: z.enum(CLASS_LEVELS),
+  mode: z.enum(TUITION_MODES),
+  location: z.string(),
+  monthlyFee: z.number(),
+  daysPerWeek: z.number(),
+  bannerImage: z.string(),
+  description: z.string(),
+  tutorName: z.string(),
+  tutorEmail: z.string(),
+  approvalStatus: z.literal("Approved"),
+  isActive: z.literal(true),
+  createdAt: z.string(),
+});
 
 export default async function TuitionDetailsPage({
   params,
@@ -22,11 +39,28 @@ export default async function TuitionDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const tuition = MOCK_TUITIONS.find((item) => item._id === id);
-
-  if (!tuition) notFound();
-
-  const tutor = MOCK_USERS.find((user) => user.name === tuition.tutorName);
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  if (!apiBaseUrl) {
+    throw new Error("Set NEXT_PUBLIC_API_BASE_URL in the client .env file.");
+  }
+  const response = await fetch(
+    `${apiBaseUrl}/api/tuitions/${encodeURIComponent(id)}`,
+    { cache: "no-store" },
+  );
+  if (response.status === 404) notFound();
+  if (!response.ok) {
+    throw new Error("Could not load this tuition from the API.");
+  }
+  const payload: unknown = await response.json();
+  const data =
+    typeof payload === "object" && payload !== null && "data" in payload
+      ? payload.data
+      : payload;
+  const parsedTuition = tuitionSchema.safeParse(data);
+  if (!parsedTuition.success) {
+    throw new Error("The tuition API returned invalid data.");
+  }
+  const tuition: Tuition = parsedTuition.data;
   const tutorInitials = tuition.tutorName
     .split(" ")
     .map((part) => part[0])
@@ -162,18 +196,7 @@ export default async function TuitionDetailsPage({
               </h2>
               <div className="mt-5 flex items-center gap-4">
                 <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-primary/10 text-sm font-bold text-primary">
-                  {tutor?.avatarImage ? (
-                    <Image
-                      src={tutor.avatarImage}
-                      alt=""
-                      fill
-                      unoptimized
-                      sizes="64px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    tutorInitials
-                  )}
+                  {tutorInitials}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-foreground">
@@ -181,7 +204,6 @@ export default async function TuitionDetailsPage({
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Tutor
-                    {tutor?.location ? ` · ${tutor.location}` : ""}
                   </p>
                   <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                     <GraduationCap className="size-3.5" aria-hidden="true" />
@@ -212,7 +234,6 @@ export default async function TuitionDetailsPage({
               </div>
               <ApplyModal
                 tuition={tuition}
-                role={demoRole}
                 className="mt-6"
               />
               <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
@@ -239,7 +260,6 @@ export default async function TuitionDetailsPage({
           <div className="ml-auto w-[min(55%,220px)]">
             <ApplyModal
               tuition={tuition}
-              role={demoRole}
               className="h-11 w-full rounded-full font-semibold"
             />
           </div>

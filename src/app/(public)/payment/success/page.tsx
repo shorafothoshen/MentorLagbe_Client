@@ -92,7 +92,7 @@ export default function PaymentSuccessPage() {
           </div>
 
           <p className="mt-5 text-xs font-semibold tracking-[0.16em] text-emerald-700 uppercase dark:text-emerald-300">
-            Demo confirmation
+            Stripe checkout complete
           </p>
           <h1
             id="payment-success-title"
@@ -101,8 +101,8 @@ export default function PaymentSuccessPage() {
             Payment successful
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
-            Your confirmation is ready. This is a design preview; no payment
-            has been processed.
+            Stripe has completed your checkout. Your Pro plan is activated
+            after the payment confirmation webhook is processed.
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -120,7 +120,7 @@ export default function PaymentSuccessPage() {
               className="h-11 rounded-full px-5 font-semibold"
             >
               <ReceiptText aria-hidden="true" />
-              View Receipt
+              Stripe receipt
             </Button>
           </div>
         </motion.section>

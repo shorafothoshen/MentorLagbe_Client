@@ -2,68 +2,35 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { BookmarkMinus, MapPin } from "lucide-react";
+import { BookmarkCheck, BookmarkMinus, BookmarkPlus, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
-import { MOCK_TUITIONS, MOCK_USERS } from "@/lib/mock-data";
 import type { Tuition } from "@/types/tuition";
-
-export type LegacyTuitionCardData = {
-  title: string;
-  tutor: string;
-  subject: string;
-  location: string;
-  rate: string;
-  initials: string;
-};
-
-export type TuitionCardData = Tuition | LegacyTuitionCardData;
-
-function isTuition(tuition: TuitionCardData): tuition is Tuition {
-  return "monthlyFee" in tuition;
-}
-
-function getLegacyClassLevel(title: string) {
-  return title.match(/\b(?:Class\s+\d+|HSC|Admission|University|IELTS)\b/i)?.[0]
-    ?? "All levels";
-}
 
 export function TuitionCard({
   tuition,
   onRemoveSaved,
+  onSave,
+  isSaved = false,
 }: {
-  tuition: TuitionCardData;
+  tuition: Tuition;
   onRemoveSaved?: () => void;
+  onSave?: () => void;
+  isSaved?: boolean;
 }) {
-  const detailedTuition = isTuition(tuition);
-  const tutorName = detailedTuition ? tuition.tutorName : tuition.tutor;
-  const tutorImage = MOCK_USERS.find((user) => user.name === tutorName)?.avatarImage;
-  const initials = detailedTuition
-    ? tutorName
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase()
-    : tuition.initials;
-  const classLevel = detailedTuition
-    ? tuition.classLevel
-    : getLegacyClassLevel(tuition.title);
-  const mode = detailedTuition
-    ? tuition.mode
-    : tuition.location.toLowerCase() === "online"
-      ? "Online"
-      : "Offline";
-  const monthlyFee = detailedTuition
-    ? tuition.monthlyFee
-    : Number(tuition.rate.replace(/[^\d]/g, "")) || 0;
-  const bannerImage = detailedTuition
-    ? tuition.bannerImage
-    : MOCK_TUITIONS[0].bannerImage;
-  const detailHref = detailedTuition
-    ? `/tuitions/${tuition._id}`
-    : "/tuitions/demo";
+  const tutorName = tuition.tutorName;
+  const initials = tutorName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  const classLevel = tuition.classLevel;
+  const mode = tuition.mode;
+  const monthlyFee = tuition.monthlyFee;
+  const bannerImage = tuition.bannerImage;
+  const detailHref = `/tuitions/${tuition._id}`;
 
   return (
     <SpotlightCard className="group/card h-full overflow-hidden">
@@ -71,7 +38,7 @@ export function TuitionCard({
         <div className="group/image relative aspect-video overflow-hidden bg-muted">
           <Image
             src={bannerImage}
-            alt={detailedTuition ? tuition.title : `${tuition.subject} tuition`}
+            alt={tuition.title}
             fill
             unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -94,6 +61,26 @@ export function TuitionCard({
               <BookmarkMinus className="size-4" aria-hidden="true" />
             </button>
           )}
+          {onSave && (
+            <button
+              type="button"
+              aria-label={
+                isSaved
+                  ? `${tuition.title} is saved`
+                  : `Save ${tuition.title}`
+              }
+              title={isSaved ? "Tuition saved" : "Save tuition"}
+              disabled={isSaved}
+              onClick={onSave}
+              className="absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full border border-border/70 bg-background/90 text-foreground shadow-md backdrop-blur transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-primary"
+            >
+              {isSaved ? (
+                <BookmarkCheck className="size-4" aria-hidden="true" />
+              ) : (
+                <BookmarkPlus className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
 
         <div className="flex flex-1 flex-col p-5">
@@ -114,23 +101,12 @@ export function TuitionCard({
           </h2>
 
           <div className="mt-4 flex items-center gap-3">
-            {tutorImage ? (
-              <Image
-                src={tutorImage}
-                alt=""
-                width={36}
-                height={36}
-                unoptimized
-                className="size-9 rounded-full border border-border object-cover"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
-              >
-                {initials}
-              </span>
-            )}
+            <span
+              aria-hidden="true"
+              className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+            >
+              {initials}
+            </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">
                 {tutorName}
@@ -150,11 +126,9 @@ export function TuitionCard({
                   </span>
                 </p>
               </div>
-              {detailedTuition && (
-                <p className="shrink-0 text-xs text-muted-foreground">
-                  {tuition.daysPerWeek} days / week
-                </p>
-              )}
+              <p className="shrink-0 text-xs text-muted-foreground">
+                {tuition.daysPerWeek} days / week
+              </p>
             </div>
 
             <Button

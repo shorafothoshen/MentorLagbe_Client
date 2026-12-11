@@ -16,7 +16,7 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
 import { StaggerGroup } from "@/components/shared/StaggerGroup";
 import { StaggerItem } from "@/components/shared/StaggerItem";
-import { SUBJECTS } from "@/lib/mock-data";
+import { SUBJECTS } from "@/types/tuition";
 import type { TuitionSubject } from "@/types/tuition";
 
 type SubjectCardConfig = {

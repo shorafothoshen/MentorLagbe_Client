@@ -14,7 +14,6 @@ import {
 
 import { Button } from "@/components/ui/Button";
 import { Magnetic } from "@/components/shared/Magnetic";
-import { MOCK_TESTIMONIALS } from "@/lib/mock-data";
 
 const HEADLINE_WORDS = [
   "Find",
@@ -24,6 +23,29 @@ const HEADLINE_WORDS = [
   "Mentorship",
   "Batch",
   "Today",
+];
+
+const COMMUNITY_AVATARS = [
+  {
+    name: "Ayesha Rahman",
+    avatarImage:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    name: "Mahin Chowdhury",
+    avatarImage:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    name: "Jannatul Ferdous",
+    avatarImage:
+      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    name: "Sakib Hasan",
+    avatarImage:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
+  },
 ];
 
 export function Hero() {
@@ -187,9 +209,9 @@ export function Hero() {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
               <div className="flex -space-x-3" aria-label="Learner community">
-                {MOCK_TESTIMONIALS.slice(0, 4).map((person) => (
+                {COMMUNITY_AVATARS.map((person) => (
                   <Image
-                    key={person._id}
+                    key={person.name}
                     src={person.avatarImage}
                     alt={person.name}
                     width={38}

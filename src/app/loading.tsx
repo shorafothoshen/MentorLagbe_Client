@@ -1,11 +1,4 @@
-function Shimmer({ className = "" }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`dashboard-shimmer rounded-md ${className}`}
-    />
-  );
-}
+import { Shimmer } from "@/components/shared/Shimmer";
 
 export default function Loading() {
   return (

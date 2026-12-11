@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { FieldError } from "@/components/shared/FieldError";
 import { authClient } from "@/lib/auth-client";
 
 const signInSchema = z.object({
@@ -26,18 +27,6 @@ const signInSchema = z.object({
 });
 
 type SignInValues = z.infer<typeof signInSchema>;
-
-function FieldError({ id, children }: { id: string; children: string }) {
-  return (
-    <p
-      role="alert"
-      id={id}
-      className="mt-1.5 text-xs font-medium text-destructive"
-    >
-      {children}
-    </p>
-  );
-}
 
 export default function SignInPage() {
   const router = useRouter();

@@ -1,21 +1,80 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { z } from "zod";
 
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { StaggerGroup } from "@/components/shared/StaggerGroup";
 import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TuitionCard } from "@/components/tuition/TuitionCard";
-import { MOCK_TUITIONS } from "@/lib/mock-data";
+import { getFeaturedTuitions } from "@/lib/api";
+import { CLASS_LEVELS, SUBJECTS, TUITION_MODES } from "@/types/tuition";
+import type { Tuition } from "@/types/tuition";
 
-const latestTuitions = [...MOCK_TUITIONS]
-  .sort(
-    (first, second) =>
-      new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()
-  )
-  .slice(0, 6);
+const featuredTuitionsResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.array(
+    z.object({
+      _id: z.string(),
+      title: z.string(),
+      subject: z.enum(SUBJECTS),
+      classLevel: z.enum(CLASS_LEVELS),
+      mode: z.enum(TUITION_MODES),
+      location: z.string(),
+      monthlyFee: z.number(),
+      daysPerWeek: z.number(),
+      bannerImage: z.string(),
+      description: z.string(),
+      tutorName: z.string(),
+      tutorEmail: z.string(),
+      approvalStatus: z.literal("Approved"),
+      isActive: z.literal(true),
+      createdAt: z.string(),
+    }),
+  ),
+});
 
 export function FeaturedTuitions() {
+  const [tuitions, setTuitions] = useState<Tuition[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadTuitions = async () => {
+      try {
+        const data = await getFeaturedTuitions();
+        if (controller.signal.aborted) return;
+        const parsed = featuredTuitionsResponseSchema.safeParse({
+          success: true,
+          data,
+        });
+        if (!parsed.success) {
+          throw new Error("The tuition service returned invalid data.");
+        }
+
+        setTuitions(parsed.data.data);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "Could not load featured tuitions.",
+        );
+      }
+    };
+
+    void loadTuitions();
+    return () => controller.abort();
+  }, []);
+
+  if (tuitions === null && loadError === null) {
+    return <FeaturedTuitionsSkeleton />;
+  }
+
   return (
     <section className="page-wrap section-space">
       <div className="flex flex-wrap items-end justify-between gap-5">
@@ -40,12 +99,22 @@ export function FeaturedTuitions() {
         staggerDelay={80}
         className="mt-8 grid-cols-1 auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3"
       >
-        {latestTuitions.map((tuition) => (
+        {tuitions?.map((tuition) => (
           <StaggerItem key={tuition._id} className="h-full">
             <TuitionCard tuition={tuition} />
           </StaggerItem>
         ))}
       </StaggerGroup>
+      {loadError && (
+        <p role="alert" className="mt-8 rounded-2xl border border-destructive/20 bg-destructive/5 p-5 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
+      {tuitions?.length === 0 && (
+        <p className="mt-8 rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
+          No approved tuitions are available yet.
+        </p>
+      )}
     </section>
   );
 }

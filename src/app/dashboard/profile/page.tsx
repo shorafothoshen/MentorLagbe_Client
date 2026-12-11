@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -8,8 +8,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { UserAvatar } from "@/components/auth/UserAvatar";
+import { FieldError } from "@/components/shared/FieldError";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { ImageUploader } from "@/components/shared/ImageUploader";
 import { Button } from "@/components/ui/Button";
+import { uploadImage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
 const profileSchema = z.object({
@@ -32,18 +35,9 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 const fieldClassName =
   "mt-1.5 w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
-function FieldError({ children }: { children?: string }) {
-  if (!children) return null;
-
-  return (
-    <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">
-      {children}
-    </p>
-  );
-}
-
 export default function ProfilePage() {
   const { data: session } = authClient.useSession();
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const user = session?.user;
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -72,7 +66,11 @@ export default function ProfilePage() {
 
   const saveProfile = form.handleSubmit(async (values) => {
     try {
-      const result = await authClient.updateUser(values);
+      const image = selectedImage ? await uploadImage(selectedImage) : undefined;
+      const result = await authClient.updateUser({
+        ...values,
+        ...(image ? { image } : {}),
+      });
 
       if (result.error) {
         toast.error("Could not save your profile", {
@@ -147,6 +145,12 @@ export default function ProfilePage() {
                 Your email address is managed by your sign-in method.
               </p>
             </div>
+
+            <ImageUploader
+              label="Profile photo"
+              initialImage={user?.image ?? undefined}
+              onFileSelect={setSelectedImage}
+            />
 
             <div>
               <label

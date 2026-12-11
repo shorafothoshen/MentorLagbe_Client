@@ -3,9 +3,13 @@
 import { useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { createCheckoutSession } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 type Audience = "student" | "tutor";
 
@@ -75,7 +79,19 @@ function FeatureList({ features }: { features: string[] }) {
   );
 }
 
-function PricingCard({ plan }: { plan: Plan }) {
+function PricingCard({
+  plan,
+  audience,
+  isLoading,
+  isActivePlan,
+  onAction,
+}: {
+  plan: Plan;
+  audience: Audience;
+  isLoading: boolean;
+  isActivePlan: boolean;
+  onAction: (audience: Audience, isPro: boolean) => void;
+}) {
   const content = (
     <div className="relative flex h-full min-h-[390px] flex-col rounded-3xl border border-border bg-card p-6 sm:p-7">
       <div className="flex items-start justify-between gap-3">
@@ -107,6 +123,8 @@ function PricingCard({ plan }: { plan: Plan }) {
 
       <Button
         type="button"
+        disabled={isLoading || isActivePlan}
+        onClick={() => onAction(audience, Boolean(plan.popular))}
         variant={plan.popular ? "default" : "outline"}
         className={`mt-auto h-11 w-full rounded-full ${
           plan.popular
@@ -114,7 +132,11 @@ function PricingCard({ plan }: { plan: Plan }) {
             : "font-semibold"
         }`}
       >
-        {plan.action}
+        {isActivePlan
+          ? "Pro plan active"
+          : isLoading && plan.popular
+            ? "Opening secure checkout..."
+            : plan.action}
       </Button>
     </div>
   );
@@ -137,7 +159,46 @@ function PricingCard({ plan }: { plan: Plan }) {
 }
 
 export function PricingSection() {
+  const router = useRouter();
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
   const [audience, setAudience] = useState<Audience>("student");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handlePlanAction = async (selectedAudience: Audience, isPro: boolean) => {
+    if (isSessionPending) return;
+    if (!session) {
+      router.push(`/sign-up?role=${selectedAudience}`);
+      return;
+    }
+
+    const userRole =
+      session.user.role === "admin"
+        ? "admin"
+        : session.user.userRole === "tutor"
+          ? "tutor"
+          : "student";
+    if (userRole !== selectedAudience) {
+      toast.error(`Sign in with a ${selectedAudience} account to choose this plan.`);
+      return;
+    }
+
+    if (!isPro) {
+      router.push("/dashboard");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const checkout = await createCheckoutSession();
+      window.location.assign(checkout.url);
+    } catch (error) {
+      toast.error("Could not start Stripe checkout", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section className="section-space">
@@ -179,8 +240,25 @@ export function PricingSection() {
               key={audience}
               className="grid items-stretch gap-5 animate-in fade-in duration-300 motion-reduce:animate-none md:grid-cols-2"
             >
-              <PricingCard plan={plans[audience].free} />
-              <PricingCard plan={plans[audience].pro} />
+              <PricingCard
+                plan={plans[audience].free}
+                audience={audience}
+                isLoading={isSessionPending}
+                isActivePlan={false}
+                onAction={handlePlanAction}
+              />
+              <PricingCard
+                plan={plans[audience].pro}
+                audience={audience}
+                isLoading={isLoading || isSessionPending}
+                isActivePlan={
+                  session?.user.plan === "pro" &&
+                  (audience === "tutor"
+                    ? session.user.userRole === "tutor"
+                    : session.user.userRole === "student")
+                }
+                onAction={handlePlanAction}
+              />
             </div>
           </Tabs.Panel>
         </Tabs.Root>

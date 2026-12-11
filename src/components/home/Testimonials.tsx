@@ -15,8 +15,16 @@ import {
 import { CountUp } from "@/components/shared/CountUp";
 import { Marquee } from "@/components/shared/Marquee";
 import { SectionHeading } from "@/components/shared/SectionHeading";
-import { MOCK_TESTIMONIALS } from "@/lib/mock-data";
-import type { Testimonial } from "@/lib/mock-data";
+
+type Testimonial = {
+  _id: string;
+  name: string;
+  role: "Student" | "Parent";
+  location: string;
+  quote: string;
+  rating: 5;
+  avatarImage: string;
+};
 
 type Stat = {
   label: string;
@@ -32,8 +40,77 @@ const stats: Stat[] = [
   { label: "Subjects", value: 8, suffix: "", Icon: LibraryBig },
 ];
 
-const firstRow = MOCK_TESTIMONIALS.slice(0, 3);
-const secondRow = MOCK_TESTIMONIALS.slice(3);
+const testimonials: Testimonial[] = [
+  {
+    _id: "test-001",
+    name: "Ayesha Rahman",
+    role: "Student",
+    location: "Dhanmondi, Dhaka",
+    quote:
+      "My tutor made physics feel manageable for the first time. The lessons were organised around my weak areas, and I went into my HSC exams feeling prepared.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    _id: "test-002",
+    name: "Mahin Chowdhury",
+    role: "Student",
+    location: "Nasirabad, Chattogram",
+    quote:
+      "I found a programming mentor who explains concepts patiently and gives useful feedback on my code. I now have projects I am proud to show.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    _id: "test-003",
+    name: "Jannatul Ferdous",
+    role: "Student",
+    location: "Rajshahi",
+    quote:
+      "The IELTS sessions were flexible around university and the writing feedback was very specific. I could clearly see what to improve each week.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    _id: "test-004",
+    name: "Nabila Sultana",
+    role: "Parent",
+    location: "Uttara, Dhaka",
+    quote:
+      "We needed a kind tutor who could help our daughter regain confidence in English. The match has been excellent, and communication is always clear.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    _id: "test-005",
+    name: "Sakib Hasan",
+    role: "Student",
+    location: "Sylhet",
+    quote:
+      "Finding an admission biology tutor from Sylhet used to be difficult. Online sessions gave me access to a great teacher and a consistent study routine.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    _id: "test-006",
+    name: "Farzana Akter",
+    role: "Parent",
+    location: "Khulna",
+    quote:
+      "The platform made it easy to compare tutors and choose someone nearby. Our son now looks forward to his biology lessons and keeps up with schoolwork.",
+    rating: 5,
+    avatarImage:
+      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=240&q=80",
+  },
+];
+
+const firstRow = testimonials.slice(0, 3);
+const secondRow = testimonials.slice(3);
 
 function StatCard({ stat }: { stat: Stat }) {
   const { Icon } = stat;

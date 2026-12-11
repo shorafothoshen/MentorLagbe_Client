@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -10,31 +10,64 @@ import {
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import {
-  MOCK_TUTOR_APPLICANTS,
-  type TutorApplicant,
-  type TutorApplicantStatus,
-} from "@/lib/mock-tutor-data";
-
-function formatStatus(status: TutorApplicantStatus) {
-  return status[0].toUpperCase() + status.slice(1);
-}
+  getTutorApplicants,
+  updateApplicationStatus,
+} from "@/lib/api";
+import { formatStatus } from "@/lib/utils";
+import type {
+  TutorApplicant,
+  TutorApplicantStatus,
+} from "@/types/dashboard";
 
 export default function ApplicantsPage() {
-  const [applicants, setApplicants] = useState(MOCK_TUTOR_APPLICANTS);
+  const [applicants, setApplicants] = useState<TutorApplicant[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const updateStatus = (
+  useEffect(() => {
+    let active = true;
+    void getTutorApplicants()
+      .then((records) => {
+        if (active) setApplicants(records);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Could not load applicants.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateStatus = async (
     applicant: TutorApplicant,
     status: Exclude<TutorApplicantStatus, "pending">,
   ) => {
-    setApplicants((current) =>
-      current.map((item) =>
-        item.id === applicant.id ? { ...item, status } : item,
-      ),
-    );
-    toast.success(
-      status === "accepted" ? "Applicant accepted" : "Applicant rejected",
-      { description: `${applicant.studentName} · ${applicant.tuitionTitle}` },
-    );
+    try {
+      await updateApplicationStatus(applicant.id, status);
+      setApplicants((current) =>
+        current.map((item) =>
+          item.id === applicant.id ? { ...item, status } : item,
+        ),
+      );
+      toast.success(
+        status === "accepted" ? "Applicant accepted" : "Applicant rejected",
+        { description: `${applicant.studentName} · ${applicant.tuitionTitle}` },
+      );
+    } catch (error) {
+      toast.error("Could not update applicant status", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const columns: DataTableColumn<TutorApplicant>[] = [
@@ -96,13 +129,18 @@ export default function ApplicantsPage() {
       <p className="muted mt-2">
         Review student details and respond to tuition applications.
       </p>
+      {loadError && (
+        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
       <DataTable
         title="Tuition applicants"
         columns={columns}
         rows={applicants}
         getRowKey={(applicant) => applicant.id}
-        emptyTitle="No applicants yet"
-        emptyDescription="New student applications will appear here."
+        emptyTitle={isLoading ? "Loading applicants…" : "No applicants yet"}
+        emptyDescription={isLoading ? "Applications are loading." : "New student applications will appear here."}
       />
     </>
   );

@@ -7,14 +7,20 @@ import { ImagePlus, Upload, UserRound } from "lucide-react";
 export function ImageUploader({
   label = "Profile photo",
   shape = "circle",
+  initialImage,
+  onFileSelect,
 }: {
   label?: string;
   shape?: "circle" | "banner";
+  initialImage?: string;
+  onFileSelect?: (file: File) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    initialImage ?? null,
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,8 +35,13 @@ export function ImageUploader({
   const selectImage = (file?: File) => {
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Choose an image file to preview.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("The image must be 5 MB or smaller.");
       return;
     }
 
@@ -43,6 +54,7 @@ export function ImageUploader({
     setPreviewUrl(objectUrl);
     setFileName(file.name);
     setError(null);
+    onFileSelect?.(file);
   };
 
   const openFilePicker = () => inputRef.current?.click();
@@ -127,7 +139,7 @@ export function ImageUploader({
         {fileName ? "Choose another" : "Choose image"}
       </button>
       <p className="mt-3 text-[11px] text-muted-foreground">
-        Preview only — image is not uploaded.
+        Uploads securely when you save the form.
       </p>
       {error && (
         <p role="alert" className="mt-2 text-xs font-medium text-destructive">

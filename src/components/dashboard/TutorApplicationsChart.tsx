@@ -10,16 +10,11 @@ import {
   YAxis,
 } from "recharts";
 
-const applicationActivity = [
-  { month: "Jan", applicants: 3 },
-  { month: "Feb", applicants: 5 },
-  { month: "Mar", applicants: 4 },
-  { month: "Apr", applicants: 8 },
-  { month: "May", applicants: 7 },
-  { month: "Jun", applicants: 12 },
-];
-
-export function TutorApplicationsChart() {
+export function TutorApplicationsChart({
+  applicationActivity,
+}: {
+  applicationActivity: { month: string; applicants: number }[];
+}) {
   return (
     <section className="mt-7 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
       <div className="mb-5">
