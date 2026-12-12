@@ -562,13 +562,32 @@ export async function getAdminPayments() {
 }
 
 export function createCheckoutSession() {
-  return apiRequest<{ url: string; sessionId: string }>(
-    "/api/payments/checkout",
-    {
-      method: "POST",
-      authenticated: true,
-    },
-  );
+  return fetch("/api/checkout_sessions", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+  }).then(async (response) => {
+    const payload: unknown = await response.json().catch(() => null);
+
+    if (
+      !response.ok ||
+      typeof payload !== "object" ||
+      payload === null ||
+      !("url" in payload) ||
+      typeof payload.url !== "string"
+    ) {
+      const message =
+        typeof payload === "object" &&
+        payload !== null &&
+        "error" in payload &&
+        typeof payload.error === "string"
+          ? payload.error
+          : "Could not start Stripe checkout.";
+      throw new Error(message);
+    }
+
+    return { url: payload.url };
+  });
 }
 
 export async function uploadImage(file: File) {
