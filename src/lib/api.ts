@@ -465,6 +465,14 @@ export function getBookmarks() {
   return apiRequest<Tuition[]>("/api/bookmarks", { authenticated: true });
 }
 
+export async function getBookmarkCount() {
+  const result = await apiRequest<{ count?: number }>("/api/bookmarks/count", {
+    authenticated: true,
+  });
+
+  return typeof result?.count === "number" ? result.count : 0;
+}
+
 export async function addBookmark(tuitionId: string) {
   await apiRequest<{ message?: string }>("/api/bookmarks", {
     method: "POST",
@@ -588,6 +596,49 @@ export function createCheckoutSession() {
 
     return { url: payload.url };
   });
+}
+
+export async function verifyCheckoutSession(sessionId: string) {
+  const response = await fetch(
+    `/api/payments/verify?session_id=${encodeURIComponent(sessionId)}`,
+    {
+      credentials: "same-origin",
+      cache: "no-store",
+    },
+  );
+  const payload: unknown = await response.json().catch(() => null);
+
+  if (
+    !response.ok ||
+    typeof payload !== "object" ||
+    payload === null ||
+    !("plan" in payload) ||
+    typeof payload.plan !== "string"
+  ) {
+    const message =
+      typeof payload === "object" &&
+      payload !== null &&
+      "error" in payload &&
+      typeof payload.error === "string"
+        ? payload.error
+        : "Could not confirm the Stripe payment.";
+    throw new Error(message);
+  }
+
+  const planName =
+    "planName" in payload && typeof payload.planName === "string"
+      ? payload.planName
+      : "Pro";
+  const amount =
+    "amount" in payload && typeof payload.amount === "number"
+      ? payload.amount
+      : null;
+  const currency =
+    "currency" in payload && typeof payload.currency === "string"
+      ? payload.currency
+      : "usd";
+
+  return { plan: payload.plan, planName, amount, currency };
 }
 
 export async function uploadImage(file: File) {

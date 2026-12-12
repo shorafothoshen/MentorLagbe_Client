@@ -1,21 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { ArrowRight, Check, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
-import { submitApplication } from "@/lib/api";
+import {
+  createCheckoutSession,
+  getBookmarkCount,
+  submitApplication,
+} from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { PRO_PLANS } from "@/lib/plans";
 import type { Tuition } from "@/types/tuition";
 import type { UserRole } from "@/types/user";
 import { cn } from "@/lib/utils";
+
+const FREE_BOOKMARK_LIMIT = 5;
+const STUDENT_PRO = PRO_PLANS.student;
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 const applicationSchema = z.object({
   phone: z
@@ -28,7 +37,7 @@ const applicationSchema = z.object({
   preferredSchedule: z
     .string()
     .trim()
-    .min(3, "Add your preferred days or times.")
+    .min(1, "Pick at least one day.")
     .max(120, "Keep your schedule under 120 characters."),
   learningNote: z
     .string()
@@ -75,10 +84,59 @@ export function ApplyModal({
     },
   });
 
+  const isPro = session?.user.plan === "pro";
+  const [bookmarkCount, setBookmarkCount] = useState<number | null>(null);
+  const [isStartingCheckout, setIsStartingCheckout] = useState(false);
+
+  const scheduleValue = useWatch({
+    control: form.control,
+    name: "preferredSchedule",
+  }) ?? "";
+  const selectedDays = scheduleValue
+    ? scheduleValue
+        .split(", ")
+        .filter((day) => (WEEKDAYS as readonly string[]).includes(day))
+    : [];
+
+  const toggleScheduleDay = (day: string) => {
+    const next = selectedDays.includes(day)
+      ? selectedDays.filter((selected) => selected !== day)
+      : [...selectedDays, day];
+    const ordered = WEEKDAYS.filter((weekday) => next.includes(weekday));
+
+    form.setValue("preferredSchedule", ordered.join(", "), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpen || role !== "student" || isPro) return;
+
+    let active = true;
+
+    // Limit check fail korleo form block korbo na, server to abar check kore
+    getBookmarkCount()
+      .then((count) => {
+        if (active) setBookmarkCount(count);
+      })
+      .catch(() => {
+        if (active) setBookmarkCount(0);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, isPro, role]);
+
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && isSubmitted) {
       setIsSubmitted(false);
       form.reset();
+    }
+    if (!nextOpen) {
+      // Porbar bar khola hole abar fresh count check hobe
+      setBookmarkCount(null);
     }
     setIsOpen(nextOpen);
   };
@@ -101,6 +159,37 @@ export function ApplyModal({
       });
     }
   });
+
+  const isCheckingLimit =
+    isOpen && role === "student" && !isPro && bookmarkCount === null;
+  const isLimitReached =
+    role === "student" &&
+    !isPro &&
+    bookmarkCount !== null &&
+    bookmarkCount >= FREE_BOOKMARK_LIMIT;
+
+  const startCheckout = async () => {
+    try {
+      setIsStartingCheckout(true);
+      const checkout = await createCheckoutSession();
+      window.location.assign(checkout.url);
+    } catch (error) {
+      setIsStartingCheckout(false);
+      toast.error("Could not start Stripe checkout", {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    }
+  };
+
+  const dialogTitle = isLimitReached
+    ? "Free limit reached"
+    : "Apply for this tuition";
+  const dialogDescription = isLimitReached
+    ? "You have used all your free tuition bookmarks. Upgrade to Student Pro to keep applying."
+    : isCheckingLimit
+      ? "Checking your free plan limit."
+      : "Share your contact details and learning preferences with the tutor.";
 
   const triggerClassName = cn(
     "h-11 w-full rounded-full font-semibold",
@@ -167,11 +256,10 @@ export function ApplyModal({
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Apply for this tuition
+                {dialogTitle}
               </Dialog.Title>
               <Dialog.Description className="mt-2 text-sm leading-6 text-muted-foreground">
-                Share your contact details and learning preferences with the
-                tutor.
+                {dialogDescription}
               </Dialog.Description>
             </div>
             <Dialog.Close
@@ -241,8 +329,8 @@ export function ApplyModal({
                   Application ready!
                 </h3>
                 <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                  Your application details are ready in this preview. In the
-                  full experience, they’ll be sent to the tutor.
+                  Your application was sent to {tuition.tutorName}. Track its
+                  status from your dashboard.
                 </p>
                 <Dialog.Close
                   render={
@@ -254,6 +342,101 @@ export function ApplyModal({
                     </Button>
                   }
                 />
+              </motion.div>
+            ) : isCheckingLimit ? (
+              <motion.div
+                key="limit-check"
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0 : 0.2 }}
+                className="flex flex-col items-center py-10 text-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`size-9 rounded-full border-4 border-primary/25 border-t-primary ${
+                    reduceMotion ? "" : "animate-spin"
+                  }`}
+                />
+                <p
+                  className="mt-4 text-sm text-muted-foreground"
+                  role="status"
+                >
+                  Checking your free plan limit...
+                </p>
+              </motion.div>
+            ) : isLimitReached ? (
+              <motion.div
+                key="limit-reached"
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: reduceMotion ? 0 : 0.22 }}
+                className="mt-6"
+              >
+                <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      <Sparkles className="size-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-heading text-lg font-bold text-foreground">
+                        Your free limit is over
+                      </h3>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        You have used all {FREE_BOOKMARK_LIMIT} free tuition
+                        bookmarks on the Free plan. Upgrade to Student Pro to
+                        keep applying for tuitions.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-border/70 bg-background/60 p-5">
+                  <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    Upgrade option
+                  </p>
+                  <div className="mt-2 flex items-end justify-between gap-3">
+                    <div>
+                      <p className="font-heading text-lg font-bold text-foreground">
+                        {STUDENT_PRO.name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {STUDENT_PRO.features.join(" · ")}
+                      </p>
+                    </div>
+                    <p className="shrink-0 font-heading text-3xl font-extrabold tracking-tight text-primary">
+                      {STUDENT_PRO.price}
+                      <span className="ml-1 text-sm font-medium text-muted-foreground">
+                        {STUDENT_PRO.period}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    type="button"
+                    onClick={startCheckout}
+                    disabled={isStartingCheckout}
+                    className="h-11 flex-1 rounded-full font-semibold"
+                  >
+                    {isStartingCheckout ? "Opening Stripe..." : "Upgrade with Stripe"}
+                    <ArrowRight aria-hidden="true" />
+                  </Button>
+                  <Button
+                    render={<Link href="/pricing" />}
+                    nativeButton={false}
+                    variant="outline"
+                    className="h-11 flex-1 rounded-full font-semibold"
+                  >
+                    See pricing
+                  </Button>
+                </div>
+
+                <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
+                  Card payment happens on Stripe&apos;s secure checkout page.
+                </p>
               </motion.div>
             ) : (
               <motion.form
@@ -299,28 +482,42 @@ export function ApplyModal({
                   )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor={`application-schedule-${tuition._id}`}
-                    className="mb-1.5 block text-sm font-semibold text-foreground"
-                  >
+                <fieldset
+                  aria-invalid={Boolean(form.formState.errors.preferredSchedule)}
+                  aria-describedby={
+                    form.formState.errors.preferredSchedule
+                      ? `application-schedule-error-${tuition._id}`
+                      : undefined
+                  }
+                >
+                  <legend className="mb-1.5 block text-sm font-semibold text-foreground">
                     Preferred schedule
-                  </label>
-                  <input
-                    id={`application-schedule-${tuition._id}`}
-                    type="text"
-                    placeholder="e.g. Sun, Tue, Thu · after 5 PM"
-                    aria-invalid={Boolean(
-                      form.formState.errors.preferredSchedule
-                    )}
-                    aria-describedby={
-                      form.formState.errors.preferredSchedule
-                        ? `application-schedule-error-${tuition._id}`
-                        : undefined
-                    }
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
-                    {...form.register("preferredSchedule")}
-                  />
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {WEEKDAYS.map((day) => {
+                      const isSelected = selectedDays.includes(day);
+
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleScheduleDay(day)}
+                          className={cn(
+                            "h-9 min-w-14 rounded-full border px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-input bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                          )}
+                        >
+                          {day}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Pick one or more days that work for you.
+                  </p>
                   {form.formState.errors.preferredSchedule && (
                     <p
                       id={`application-schedule-error-${tuition._id}`}
@@ -330,7 +527,7 @@ export function ApplyModal({
                       {form.formState.errors.preferredSchedule.message}
                     </p>
                   )}
-                </div>
+                </fieldset>
 
                 <div>
                   <label

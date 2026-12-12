@@ -12,6 +12,7 @@ import {
 import { z } from "zod";
 
 import { ApplyModal } from "@/components/tuition/ApplyModal";
+import { cn, formatMediumDate } from "@/lib/utils";
 import { CLASS_LEVELS, SUBJECTS, TUITION_MODES } from "@/types/tuition";
 import type { Tuition } from "@/types/tuition";
 
@@ -68,6 +69,12 @@ export default async function TuitionDetailsPage({
     .join("")
     .toUpperCase();
   const monthlyFee = new Intl.NumberFormat("en-BD").format(tuition.monthlyFee);
+  const isOnline = tuition.mode === "Online";
+  const ModeIcon = isOnline ? MonitorPlay : MapPin;
+  const postedDate = new Date(tuition.createdAt);
+  const postedLabel = Number.isNaN(postedDate.getTime())
+    ? null
+    : formatMediumDate(tuition.createdAt);
   const details = [
     { label: "Subject", value: tuition.subject, Icon: BookOpen },
     { label: "Class level", value: tuition.classLevel, Icon: GraduationCap },
@@ -226,18 +233,45 @@ export default async function TuitionDetailsPage({
                 </span>
               </p>
               <div className="my-5 border-t border-border/80" />
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">Days per week</span>
-                <span className="font-semibold text-foreground">
-                  {tuition.daysPerWeek} days
-                </span>
-              </div>
+
+              <dl className="space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-muted-foreground">Mode</dt>
+                  <dd>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+                        isOnline
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                      )}
+                    >
+                      <ModeIcon className="size-3.5" aria-hidden="true" />
+                      {tuition.mode}
+                    </span>
+                  </dd>
+                </div>
+                <MetaRow
+                  label="Location"
+                  value={tuition.location || "Not specified"}
+                />
+                <MetaRow label="Class level" value={tuition.classLevel} />
+                <MetaRow label="Subject" value={tuition.subject} />
+                <MetaRow
+                  label="Days per week"
+                  value={`${tuition.daysPerWeek} days`}
+                />
+                {postedLabel && <MetaRow label="Posted on" value={postedLabel} />}
+              </dl>
+
               <ApplyModal
                 tuition={tuition}
                 className="mt-6"
               />
               <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-                No payment is needed to apply.
+                {isOnline
+                  ? "Online classes · no payment is needed to apply."
+                  : "Classes at the tutor's location · no payment is needed to apply."}
               </p>
             </div>
           </aside>
@@ -266,5 +300,16 @@ export default async function TuitionDetailsPage({
         </div>
       </div>
     </>
+  );
+}
+
+function MetaRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right font-semibold break-words text-foreground">
+        {value}
+      </dd>
+    </div>
   );
 }

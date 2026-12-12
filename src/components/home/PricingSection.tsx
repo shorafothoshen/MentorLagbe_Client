@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { createCheckoutSession } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { PRO_PLANS } from "@/lib/plans";
 
 type Audience = "student" | "tutor";
 
@@ -35,8 +36,8 @@ const plans: Record<Audience, { free: Plan; pro: Plan }> = {
     pro: {
       name: "Pro",
       description: "More flexibility for your learning journey.",
-      price: "$10",
-      period: "/ month",
+      price: PRO_PLANS.student.price,
+      period: PRO_PLANS.student.period,
       features: ["Priority booking", "Unlimited bookmarks"],
       popular: true,
       action: "Subscribe with Stripe",
@@ -53,8 +54,8 @@ const plans: Record<Audience, { free: Plan; pro: Plan }> = {
     pro: {
       name: "Pro",
       description: "More room to grow your tutoring practice.",
-      price: "$15",
-      period: "/ month",
+      price: PRO_PLANS.tutor.price,
+      period: PRO_PLANS.tutor.period,
       features: ["Unlimited tuition posts", "Verified tutor badge"],
       popular: true,
       action: "Subscribe with Stripe",

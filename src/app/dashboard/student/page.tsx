@@ -132,7 +132,7 @@ export default function StudentDashboardPage() {
             <Button
               render={<Link href="/pricing" />}
               nativeButton={false}
-              className="h-11 shrink-0 rounded-full bg-background px-5 font-semibold text-foreground hover:bg-background/90"
+              className="h-11 shrink-0 rounded-full bg-background px-5 font-semibold text-white hover:bg-background/90"
             >
               Explore plans
             </Button>

@@ -18,8 +18,8 @@ export async function POST() {
     }
 
     const priceId = userRole === 'tutor'
-      ? 'price_1UllzD0KANYLVqsbzQ2OjqQr'
-      : 'price_1UlmHV0KANYLVqsb8trE0nfi';
+      ? 'price_1Ulrz20KANYLVqsbNBx2iQcJ'
+      : 'price_1Ulrz20KANYLVqsb6SBJVB3A';
     if (!priceId) {
       throw new Error(`Missing Stripe price ID for ${userRole} Pro.`)
     }
