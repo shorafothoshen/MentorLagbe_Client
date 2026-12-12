@@ -144,64 +144,16 @@ export default async function TuitionDetailsPage({
               </div>
             </article>
 
-            <section aria-labelledby="tuition-details-heading">
-              <h2
-                id="tuition-details-heading"
-                className="font-heading text-xl font-bold tracking-tight text-foreground"
-              >
-                Tuition details
-              </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {details.map(({ label, value, Icon }) => (
-                  <div
-                    key={label}
-                    className="glass flex min-w-0 items-center gap-3 rounded-2xl p-4"
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {label}
-                      </p>
-                      <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                        {value}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section
-              className="rounded-3xl border border-border bg-card p-5 sm:p-7"
-              aria-labelledby="about-tuition-heading"
-            >
-              <h2
-                id="about-tuition-heading"
-                className="font-heading text-xl font-bold tracking-tight text-foreground"
-              >
-                About this tuition
-              </h2>
-              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base">
-                {tuition.description}
-              </p>
-            </section>
-
-            <section
-              className="glass rounded-3xl p-5 sm:p-7"
+<section
               aria-labelledby="tutor-profile-heading"
             >
-              <p className="text-xs font-semibold tracking-wide text-primary">
-                YOUR POTENTIAL TUTOR
-              </p>
               <h2
                 id="tutor-profile-heading"
                 className="mt-2 font-heading text-xl font-bold tracking-tight text-foreground"
               >
                 Meet the tutor
               </h2>
-              <div className="mt-5 flex items-center gap-4">
+              <div className="glass rounded-3xl py-4 px-2 sm:p-7 mt-5 flex items-center gap-4">
                 <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-primary/10 text-sm font-bold text-primary">
                   {tutorInitials}
                 </div>

@@ -62,27 +62,6 @@ const faqs = [
 export default function PricingPage() {
   return (
     <>
-      <header className="relative isolate overflow-hidden pb-12 pt-28 sm:pb-16 sm:pt-36">
-        <div
-          aria-hidden="true"
-          className="bg-aurora bg-dot-grid absolute inset-0 -z-10 opacity-60"
-        />
-        <div className="page-wrap">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
-              Plans &amp; pricing
-            </span>
-            <h1 className="mt-4 font-heading text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-              Good learning starts with a plan that fits.
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Start for free, then choose extra tools for your learning or
-              teaching journey when you need them.
-            </p>
-          </div>
-        </div>
-      </header>
-
       <PricingSection />
 
       <section
