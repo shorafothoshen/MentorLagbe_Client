@@ -21,8 +21,8 @@ export function PlanValue({
   }
 
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-foreground">
-      <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+    <span className="inline-flex items-center gap-2 rounded-full bg-secondary/70 px-3 py-1.5 text-sm font-medium text-foreground">
+      <Check className="grid size-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true" />
       <span>{value}</span>
     </span>
   );

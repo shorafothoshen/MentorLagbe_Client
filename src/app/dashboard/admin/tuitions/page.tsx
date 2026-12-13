@@ -141,10 +141,10 @@ export default function AdminTuitionsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Tuition moderation</h1>
-      <p className="muted mt-2">Review and manage tuition listings submitted by tutors.</p>
+      <h1 className="dashboard-title">Tuition moderation</h1>
+      <p className="dashboard-subtitle mt-2">Review and manage tuition listings submitted by tutors.</p>
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}

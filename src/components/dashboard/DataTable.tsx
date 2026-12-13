@@ -60,18 +60,23 @@ export function DataTable<T extends object>({
   return (
     <section
       aria-busy={isLoading}
-      className="mt-7 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+      className="dashboard-card mt-7 overflow-hidden"
     >
-      <header className="border-b border-border/80 px-5 py-4 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-secondary/35 px-5 py-4 sm:px-6">
         <h2 className="font-heading text-base font-bold tracking-tight text-foreground">
           {title}
         </h2>
+        {!isLoading && (
+          <span className="rounded-full border border-primary/15 bg-accent/40 px-3 py-1 text-xs font-bold text-accent-foreground">
+            {rows.length} {rows.length === 1 ? "record" : "records"}
+          </span>
+        )}
       </header>
 
       <div className="hidden md:block">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/45 hover:bg-muted/45">
+            <TableRow className="bg-secondary/55 hover:bg-secondary/55">
               {columns.map((column) => (
                 <TableHead
                   key={String(column.key)}
@@ -100,7 +105,7 @@ export function DataTable<T extends object>({
               : rows.map((row, rowIndex) => (
                   <TableRow
                     key={getRowKey?.(row, rowIndex) ?? rowIndex}
-                    className="transition-colors hover:bg-muted/25"
+                    className="transition-colors hover:bg-primary/[0.04]"
                   >
                     {columns.map((column) => (
                       <TableCell
@@ -133,7 +138,7 @@ export function DataTable<T extends object>({
               <div
                 key={`mobile-skeleton-${rowIndex}`}
                 aria-hidden="true"
-                className="space-y-3 rounded-xl border border-border/80 p-4"
+                className="space-y-3 rounded-[1.25rem] border border-border/80 bg-background/70 p-4"
               >
                 {columns.map((column, columnIndex) => (
                   <div
@@ -151,7 +156,7 @@ export function DataTable<T extends object>({
           : rows.map((row, rowIndex) => (
               <article
                 key={getRowKey?.(row, rowIndex) ?? rowIndex}
-                className="rounded-xl border border-border/80 bg-background/70 p-4"
+                className="rounded-[1.25rem] border border-border/80 bg-background/80 p-4 shadow-sm"
               >
                 <dl className="space-y-3">
                   {columns.map((column, columnIndex) => (

@@ -2,6 +2,7 @@ import { Shimmer } from "@/components/shared/Shimmer";
 
 export default function Loading() {
   return (
+    <div className="mentor-public min-h-screen">
     <main aria-label="Loading page" aria-busy="true" className="min-h-screen">
       <section className="relative overflow-hidden border-b border-border/70 bg-aurora bg-dot-grid">
         <div className="page-wrap space-y-5 py-16 sm:py-20">
@@ -24,7 +25,7 @@ export default function Loading() {
           {Array.from({ length: 3 }, (_, index) => (
             <article
               key={index}
-              className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+              className="mentor-card overflow-hidden"
             >
               <Shimmer className="aspect-video rounded-none" />
               <div className="space-y-4 p-5">
@@ -49,5 +50,6 @@ export default function Loading() {
         </div>
       </section>
     </main>
+    </div>
   );
 }

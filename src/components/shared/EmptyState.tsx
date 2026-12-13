@@ -23,14 +23,14 @@ export function EmptyState({
     <section
       role="status"
       className={cn(
-        "rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center shadow-sm",
+        "dashboard-soft-panel border-dashed px-6 py-12 text-center",
         className,
       )}
     >
-      <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+      <span className="mx-auto grid size-14 place-items-center rounded-[1.25rem] bg-[var(--mentor-lime)] text-[var(--mentor-deep)] shadow-lg shadow-primary/10">
         <Icon className="size-5" aria-hidden="true" />
       </span>
-      <h2 className="mt-4 font-heading text-lg font-bold tracking-tight text-foreground">
+      <h2 className="mt-5 font-heading text-xl font-extrabold tracking-tight text-foreground">
         {title}
       </h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">

@@ -78,10 +78,10 @@ export function ImageUploader({
         setIsDragging(false);
         selectImage(event.dataTransfer.files[0]);
       }}
-      className={`flex min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-colors duration-150 motion-reduce:transition-none ${
+      className={`flex min-h-60 flex-col items-center justify-center rounded-[1.5rem] border border-dashed p-6 text-center shadow-inner transition-colors duration-150 motion-reduce:transition-none ${
         isDragging
-          ? "border-primary bg-primary/10"
-          : "border-border bg-muted/30 hover:border-primary/40 hover:bg-primary/[0.03]"
+          ? "border-primary bg-accent/25"
+          : "border-border bg-secondary/35 hover:border-primary/45 hover:bg-accent/15"
       }`}
     >
       <input
@@ -99,7 +99,7 @@ export function ImageUploader({
       <div
         className={`relative grid place-items-center overflow-hidden border border-border bg-background text-muted-foreground shadow-sm ${
           shape === "banner"
-            ? "aspect-video w-full max-w-xl rounded-xl"
+            ? "aspect-video w-full max-w-xl rounded-[1.25rem]"
             : "size-24 rounded-full"
         }`}
       >
@@ -129,7 +129,7 @@ export function ImageUploader({
       <button
         type="button"
         onClick={openFilePicker}
-        className="mt-4 inline-flex h-9 items-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-primary/25 bg-card px-4 text-sm font-bold text-primary shadow-sm transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/35"
       >
         {fileName ? (
           <ImagePlus className="size-4" aria-hidden="true" />

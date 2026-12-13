@@ -116,12 +116,12 @@ function StatCard({ stat }: { stat: Stat }) {
   const { Icon } = stat;
 
   return (
-    <div className="glass flex h-full min-h-32 flex-col justify-between rounded-2xl border-border/80 p-4 sm:min-h-36 sm:p-5">
+    <div className="glass flex h-full min-h-32 flex-col justify-between rounded-[1.5rem] border-primary/10 p-4 shadow-md shadow-primary/5 sm:min-h-36 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-muted-foreground sm:text-sm">
           {stat.label}
         </p>
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground">
           <Icon className="size-4" aria-hidden="true" />
         </span>
       </div>
@@ -142,7 +142,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
     .join("");
 
   return (
-    <blockquote className="glass flex h-[290px] w-[min(82vw,360px)] shrink-0 flex-col rounded-2xl border-border/80 p-5 sm:p-6">
+    <blockquote className="glass flex h-[290px] w-[min(82vw,370px)] shrink-0 flex-col rounded-[1.65rem] border-primary/10 p-5 shadow-lg shadow-primary/5 sm:p-6">
       <div
         className="flex gap-1 text-accent-foreground"
         role="img"

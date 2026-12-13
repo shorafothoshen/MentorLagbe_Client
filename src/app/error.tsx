@@ -12,10 +12,10 @@ type ErrorPageProps = {
 
 export default function ErrorPage({ reset }: ErrorPageProps) {
   return (
-    <main className="relative isolate flex min-h-[80vh] items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
+    <main className="mentor-public relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
       <section
         role="alert"
-        className="w-full max-w-xl rounded-3xl border border-border/80 bg-card/85 p-7 text-center shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-10"
+        className="mentor-card w-full max-w-xl p-7 text-center backdrop-blur-xl sm:p-10"
       >
         <div className="mx-auto grid size-24 place-items-center rounded-full border border-destructive/15 bg-destructive/10 text-destructive">
           <CircleAlert
@@ -35,7 +35,7 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
           <Button
             type="button"
             onClick={reset}
-            className="h-11 rounded-full px-6 font-semibold"
+            className="h-12 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
           >
             Try again
           </Button>
@@ -44,7 +44,7 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
             className={buttonVariants({
               variant: "outline",
               size: "lg",
-              className: "h-11 rounded-full px-6",
+              className: "h-12 rounded-full border-primary/25 bg-card px-7 font-bold text-primary shadow-sm hover:bg-primary/5",
             })}
           >
             Back to Home

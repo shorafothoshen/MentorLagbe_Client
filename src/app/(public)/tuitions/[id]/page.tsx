@@ -92,7 +92,7 @@ export default async function TuitionDetailsPage({
       <div className="page-wrap pb-32 pt-7 sm:pb-36 sm:pt-9 lg:pb-16">
         <Link
           href="/tuitions"
-          className="group inline-flex items-center gap-2 rounded-full text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group inline-flex h-10 items-center gap-2 rounded-full border border-primary/15 bg-card px-4 text-sm font-bold text-primary shadow-sm transition hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft
             className="size-4 transition-transform group-hover:-translate-x-1 motion-reduce:transition-none"
@@ -103,7 +103,7 @@ export default async function TuitionDetailsPage({
 
         <div className="mt-5 grid items-start gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] xl:gap-9">
           <div className="min-w-0 space-y-7">
-            <article className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+            <article className="mentor-card overflow-hidden">
               <div className="relative aspect-video overflow-hidden bg-muted">
                 <Image
                   src={tuition.bannerImage}
@@ -115,7 +115,7 @@ export default async function TuitionDetailsPage({
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent" />
-                <span className="absolute bottom-4 left-4 rounded-full border border-background/50 bg-background/85 px-3 py-1 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md">
+                <span className="absolute bottom-4 left-4 rounded-full border border-white/40 bg-white/88 px-3.5 py-1.5 text-xs font-bold text-emerald-950 shadow-md backdrop-blur-md">
                   {tuition.mode}
                 </span>
               </div>
@@ -125,7 +125,7 @@ export default async function TuitionDetailsPage({
                   <span className="rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                     {tuition.approvalStatus}
                   </span>
-                  <span className="rounded-full bg-accent/70 px-3 py-1 text-xs font-semibold text-accent-foreground">
+                  <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
                     {tuition.subject}
                   </span>
                   <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -144,7 +144,39 @@ export default async function TuitionDetailsPage({
               </div>
             </article>
 
-<section
+            <section aria-labelledby="tuition-overview-heading" className="mentor-card p-5 sm:p-7 lg:p-8">
+              <h2
+                id="tuition-overview-heading"
+                className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+              >
+                Tuition overview
+              </h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base">
+                {tuition.description}
+              </p>
+              <dl className="mt-7 grid gap-3 sm:grid-cols-2">
+                {details.map(({ label, value, Icon }) => (
+                  <div
+                    key={label}
+                    className="flex items-center gap-3.5 rounded-2xl border border-primary/10 bg-secondary/55 p-4"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card text-primary shadow-sm">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <dt className="text-xs font-semibold text-muted-foreground">
+                        {label}
+                      </dt>
+                      <dd className="mt-0.5 truncate text-sm font-bold text-foreground">
+                        {value}
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section
               aria-labelledby="tutor-profile-heading"
             >
               <h2
@@ -153,8 +185,8 @@ export default async function TuitionDetailsPage({
               >
                 Meet the tutor
               </h2>
-              <div className="glass rounded-3xl py-4 px-2 sm:p-7 mt-5 flex items-center gap-4">
-                <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-primary/10 text-sm font-bold text-primary">
+              <div className="mentor-soft-panel mt-5 flex items-center gap-4 rounded-[1.75rem] p-5 sm:p-7">
+                <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-[1.35rem] border border-primary/15 bg-primary text-sm font-extrabold text-primary-foreground shadow-md shadow-primary/20">
                   {tutorInitials}
                 </div>
                 <div className="min-w-0">
@@ -174,7 +206,7 @@ export default async function TuitionDetailsPage({
           </div>
 
           <aside className="hidden lg:block">
-            <div className="glass sticky top-24 rounded-3xl border border-border/80 p-6 shadow-lg shadow-foreground/5">
+            <div className="glass sticky top-24 rounded-[1.85rem] border-primary/15 p-6 shadow-xl shadow-primary/10 sm:p-7">
               <p className="text-sm font-semibold text-muted-foreground">
                 Monthly fee
               </p>
@@ -230,7 +262,7 @@ export default async function TuitionDetailsPage({
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_color-mix(in_oklch,var(--foreground)_8%,transparent)] backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/15 bg-card/92 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_color-mix(in_oklch,var(--primary)_14%,transparent)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-4">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-muted-foreground">

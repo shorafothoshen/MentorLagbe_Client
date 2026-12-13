@@ -53,8 +53,8 @@ function StepCard({ step }: { step: Step }) {
   const { Icon } = step;
 
   return (
-    <div className="glass flex h-full flex-col rounded-2xl border-primary/15 p-5 transition-colors duration-200 hover:border-primary/30 sm:p-6">
-      <span className="mb-5 grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+    <div className="glass flex h-full flex-col rounded-[1.65rem] border-primary/15 p-5 shadow-md shadow-primary/5 transition duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transform-none sm:p-6">
+      <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-accent text-accent-foreground shadow-md shadow-primary/10">
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <h3 className="font-heading text-lg font-bold tracking-tight text-foreground">

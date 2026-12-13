@@ -21,7 +21,7 @@ export default function PaymentCancelPage() {
           initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
-          className="glass mx-auto max-w-xl rounded-3xl border-border/80 p-6 text-center shadow-xl shadow-foreground/5 sm:p-10"
+          className="mentor-card mx-auto max-w-xl p-6 text-center sm:p-10"
         >
           <motion.div
             initial={reduceMotion ? false : { x: 0 }}
@@ -54,7 +54,7 @@ export default function PaymentCancelPage() {
             <Button
               render={<Link href="/pricing" />}
               nativeButton={false}
-              className="h-11 rounded-full px-5 font-semibold"
+              className="h-12 rounded-full px-6 font-bold shadow-sm"
             >
               <ArrowLeft aria-hidden="true" />
               Back to Pricing
@@ -63,7 +63,7 @@ export default function PaymentCancelPage() {
               render={<Link href="/" />}
               nativeButton={false}
               variant="outline"
-              className="h-11 rounded-full px-5 font-semibold"
+              className="h-12 rounded-full px-6 font-bold shadow-sm"
             >
               <Home aria-hidden="true" />
               Go Home

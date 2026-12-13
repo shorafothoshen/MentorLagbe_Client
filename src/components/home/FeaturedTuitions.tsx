@@ -85,7 +85,7 @@ export function FeaturedTuitions() {
         />
         <Link
           href="/tuitions"
-          className="group inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+          className="group inline-flex h-11 items-center gap-2 rounded-full border border-primary/20 bg-card px-5 text-sm font-bold text-primary shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary hover:text-primary-foreground motion-reduce:transform-none"
         >
           View all
           <ArrowRight
@@ -101,7 +101,7 @@ export function FeaturedTuitions() {
       >
         {tuitions?.map((tuition) => (
           <StaggerItem key={tuition._id} className="h-full">
-            <TuitionCard tuition={tuition} />
+            <TuitionCard tuition={tuition} variant="public" />
           </StaggerItem>
         ))}
       </StaggerGroup>
@@ -137,7 +137,7 @@ export function FeaturedTuitionsSkeleton() {
         {Array.from({ length: 6 }, (_, index) => (
           <div
             key={index}
-            className="h-full overflow-hidden rounded-2xl border border-border bg-card"
+            className="mentor-card h-full overflow-hidden"
           >
             <Skeleton className="aspect-video w-full rounded-none" />
             <div className="space-y-4 p-5">

@@ -49,8 +49,8 @@ const NAV_LINKS = [
 ];
 
 const ROLE_STYLES: Record<string, string> = {
-  student: "bg-sky-500/10 text-sky-600 dark:text-sky-300",
-  tutor: "bg-violet-500/10 text-violet-600 dark:text-violet-300",
+  student: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  tutor: "bg-lime-500/15 text-lime-700 dark:text-lime-300",
   admin: "bg-amber-500/10 text-amber-600 dark:text-amber-300",
 };
 
@@ -142,10 +142,10 @@ export function Navbar({ showProgress = true }: NavbarProps) {
         <nav className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
           <div
             className={cn(
-              "flex h-16 items-center justify-between gap-3 rounded-2xl border px-3 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 sm:px-5 motion-reduce:transition-none",
+              "flex h-16 items-center justify-between gap-3 rounded-full border px-3 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 sm:px-5 motion-reduce:transition-none",
               scrolled
-                ? "border-border/80 bg-background/90 shadow-lg shadow-foreground/5"
-                : "border-border/60 bg-background/75 shadow-sm shadow-foreground/5"
+                ? "border-primary/15 bg-card/92 shadow-xl shadow-primary/10"
+                : "border-primary/10 bg-card/82 shadow-md shadow-primary/5"
             )}
           >
             <Link
@@ -153,7 +153,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
               aria-label="MentorLagbe home"
               className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-              <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-sm transition-transform duration-200 group-hover:rotate-[-4deg] group-hover:scale-105 motion-reduce:transition-none">
+              <span className="grid size-10 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/25 transition-transform duration-200 group-hover:rotate-[-4deg] group-hover:scale-105 motion-reduce:transition-none">
                 <GraduationCap className="size-5" aria-hidden="true" />
               </span>
               <span className="text-[17px] font-bold tracking-tight text-foreground sm:text-lg">
@@ -174,7 +174,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "relative h-10 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-                        active && "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary",
+                        active && "bg-accent/70 font-bold text-accent-foreground hover:bg-accent hover:text-accent-foreground",
                         "after:absolute after:inset-x-4 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 motion-reduce:after:transition-none",
                         active && "after:scale-x-100"
                       )}
@@ -209,7 +209,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                   <DropdownMenuContent
                     align="end"
                     sideOffset={8}
-                    className="min-w-60 rounded-2xl border border-border bg-popover p-1.5 shadow-xl"
+                    className="mentor-public min-w-60 rounded-[1.35rem] border border-border bg-popover p-1.5 shadow-2xl"
                   >
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="px-3 py-2.5">
@@ -266,7 +266,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                   <Button
                     render={<Link href="/sign-up" />}
                     nativeButton={false}
-                    className="group h-10 rounded-full bg-gradient-to-r from-primary to-primary/80 px-5 font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+                    className="group h-10 rounded-full bg-primary px-5 font-bold text-primary-foreground shadow-md shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg motion-reduce:transform-none"
                   >
                     Get started
                     <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
@@ -289,11 +289,11 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                 </SheetTrigger>
                 <SheetContent
                   side="right"
-                  className="flex w-[min(88vw,360px)] flex-col gap-0 border-l border-border/70 bg-background/95 p-0 backdrop-blur-2xl"
+                  className="mentor-public flex w-[min(88vw,360px)] flex-col gap-0 border-l border-border/70 bg-background/95 p-0 backdrop-blur-2xl"
                 >
                   <SheetHeader className="border-b border-border/70 p-5 text-left">
                     <SheetTitle className="flex items-center gap-2.5">
-                      <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/70 text-primary-foreground">
+                      <span className="grid size-9 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/25">
                         <GraduationCap className="size-5" aria-hidden="true" />
                       </span>
                       <span className="font-bold tracking-tight">
@@ -318,7 +318,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                             aria-current={active ? "page" : undefined}
                             className={cn(
                               "h-12 w-full justify-start rounded-xl px-4 text-base text-muted-foreground",
-                              active && "bg-primary/10 font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+                              active && "bg-accent/70 font-bold text-accent-foreground hover:bg-accent hover:text-accent-foreground"
                             )}
                             onClick={() => setSheetOpen(false)}
                           >
@@ -368,7 +368,7 @@ export function Navbar({ showProgress = true }: NavbarProps) {
                       <Button
                         render={<Link href="/sign-up" />}
                         nativeButton={false}
-                        className="h-11 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground"
+                        className="h-11 rounded-full bg-primary font-bold text-primary-foreground shadow-md shadow-primary/25"
                         onClick={() => setSheetOpen(false)}
                       >
                         Get started

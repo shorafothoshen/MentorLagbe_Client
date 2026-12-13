@@ -94,7 +94,7 @@ function PricingCard({
   onAction: (audience: Audience, isPro: boolean) => void;
 }) {
   const content = (
-    <div className="relative flex h-full min-h-[390px] flex-col rounded-3xl border border-border bg-card p-6 sm:p-7">
+    <div className="relative flex h-full min-h-[410px] flex-col rounded-[1.85rem] border border-border bg-card p-6 shadow-sm sm:p-8">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-heading text-xl font-bold tracking-tight text-foreground">
@@ -105,7 +105,7 @@ function PricingCard({
           </p>
         </div>
         {plan.popular && (
-          <span className="shrink-0 rounded-full bg-accent/70 px-3 py-1 text-xs font-bold text-accent-foreground">
+          <span className="shrink-0 rounded-full bg-accent px-3.5 py-1.5 text-xs font-extrabold text-accent-foreground shadow-sm">
             Most Popular
           </span>
         )}
@@ -220,17 +220,17 @@ export function PricingSection() {
           }}
           className="mt-8"
         >
-          <Tabs.List className="relative isolate mx-auto flex h-12 w-64 items-center rounded-full border border-border bg-muted p-1">
-            <Tabs.Indicator className="pointer-events-none absolute left-[var(--active-tab-left)] top-[var(--active-tab-top)] z-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-full bg-card shadow-sm transition-[left,top,width,height] duration-300 ease-out motion-reduce:transition-none" />
+          <Tabs.List className="relative isolate mx-auto flex h-13 w-72 max-w-full items-center rounded-full border border-primary/15 bg-card p-1.5 shadow-md shadow-primary/10">
+            <Tabs.Indicator className="pointer-events-none absolute left-[var(--active-tab-left)] top-[var(--active-tab-top)] z-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-full bg-primary shadow-md shadow-primary/25 transition-[left,top,width,height] duration-300 ease-out motion-reduce:transition-none" />
             <Tabs.Tab
               value="student"
-              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
             >
               Student
             </Tabs.Tab>
             <Tabs.Tab
               value="tutor"
-              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+              className="relative z-10 flex h-10 w-1/2 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors aria-selected:font-semibold aria-selected:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
             >
               Tutor
             </Tabs.Tab>
@@ -239,7 +239,7 @@ export function PricingSection() {
           <Tabs.Panel value={audience} className="mt-8 focus-visible:outline-none">
             <div
               key={audience}
-              className="grid items-stretch gap-5 animate-in fade-in duration-300 motion-reduce:animate-none md:grid-cols-2"
+              className="mx-auto grid max-w-4xl items-stretch gap-6 animate-in fade-in duration-300 motion-reduce:animate-none md:grid-cols-2"
             >
               <PricingCard
                 plan={plans[audience].free}

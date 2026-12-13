@@ -61,7 +61,7 @@ type TuitionFormProps = {
 };
 
 const fieldClassName =
-  "mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "mt-1.5 h-12 w-full rounded-2xl border border-input bg-background/85 px-4 text-sm text-foreground shadow-inner outline-none transition placeholder:text-muted-foreground hover:border-primary/35 focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-accent/35 aria-invalid:border-destructive";
 
 export function TuitionForm({
   initialValues,
@@ -106,7 +106,7 @@ export function TuitionForm({
     <form
       onSubmit={submitForm}
       noValidate
-      className="mt-6 rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-7"
+      className="dashboard-card mt-6 p-5 sm:p-7"
     >
       <div className="grid gap-x-5 gap-y-4 md:grid-cols-2">
         <div className="md:col-span-2">
@@ -285,7 +285,7 @@ export function TuitionForm({
         <Button
           type="submit"
           disabled={form.formState.isSubmitting}
-          className="h-11 rounded-full px-6 font-semibold"
+          className="h-11 rounded-full px-6 font-bold shadow-lg shadow-primary/15"
         >
           {form.formState.isSubmitting ? (
             <>

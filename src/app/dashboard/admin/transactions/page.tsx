@@ -59,10 +59,10 @@ export default function AdminTransactionsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Transactions</h1>
-      <p className="muted mt-2">Review plan purchases and transaction records.</p>
+      <h1 className="dashboard-title">Transactions</h1>
+      <p className="dashboard-subtitle mt-2">Review plan purchases and transaction records.</p>
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}

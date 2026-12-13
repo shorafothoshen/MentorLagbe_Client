@@ -67,7 +67,7 @@ const SUBJECT_CARD_CONFIG: Record<TuitionSubject, SubjectCardConfig> = {
 
 export function TopSubjects() {
   return (
-    <section className="page-wrap section-space">
+    <section className="page-wrap section-space pt-10 sm:pt-14">
       <SectionHeading
         eyebrow="Explore every subject"
         title="A guide for every subject."
@@ -76,7 +76,7 @@ export function TopSubjects() {
 
       <StaggerGroup
         staggerDelay={80}
-        className="mt-8 grid-cols-2 auto-rows-[150px] gap-3 sm:gap-4 lg:grid-cols-4 lg:auto-rows-[160px]"
+        className="mt-9 grid-cols-2 auto-rows-[154px] gap-3 sm:gap-4 lg:grid-cols-4 lg:auto-rows-[168px]"
       >
         {SUBJECTS.map((subject) => {
           const { Icon, tint, featured, description } =
@@ -95,8 +95,8 @@ export function TopSubjects() {
               <SpotlightCard
                 className={
                   featured
-                    ? "group/card border-primary/15 shadow-sm hover:border-primary/35"
-                    : "group/card"
+                    ? "group/card rounded-[1.65rem] border-primary/20 bg-gradient-to-br from-card to-secondary/70 shadow-md shadow-primary/5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
+                    : "group/card rounded-[1.65rem] shadow-sm hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10"
                 }
               >
                 <Link

@@ -59,10 +59,10 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="mentor-dashboard flex min-h-screen w-full">
       <div
-        className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${
-          isSidebarCollapsed ? "w-[76px]" : "w-[264px]"
+        className={`sticky top-0 hidden h-screen shrink-0 overflow-hidden py-3 pl-3 transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${
+          isSidebarCollapsed ? "w-[92px]" : "w-[282px]"
         } lg:block`}
       >
         <Sidebar
@@ -89,7 +89,7 @@ export function DashboardShell({
           <SheetContent
             side="left"
             showCloseButton={false}
-            className="w-[min(88vw,320px)] border-r border-border bg-card p-0"
+            className="mentor-dashboard mentor-dashboard-portal w-[min(90vw,330px)] border-none bg-transparent p-3 shadow-none"
           >
             <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
             <SheetDescription className="sr-only">
@@ -110,7 +110,7 @@ export function DashboardShell({
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
-          className="w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
+          className="mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
         >
           {children}
         </motion.main>

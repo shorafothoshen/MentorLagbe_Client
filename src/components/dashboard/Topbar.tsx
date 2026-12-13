@@ -69,13 +69,13 @@ export function Topbar({
   const userName = user?.name || "Your account";
 
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-border/80 bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-3 z-30 mx-4 mt-3 flex min-h-[72px] items-center justify-between gap-3 rounded-[1.75rem] border border-border/80 bg-card/88 px-3 py-2 shadow-[0_18px_45px_color-mix(in_oklch,var(--mentor-deep)_9%,transparent)] backdrop-blur-xl sm:mx-6 sm:px-4 lg:mx-8">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="hidden size-10 shrink-0 rounded-xl lg:inline-flex"
+          className="hidden size-10 shrink-0 rounded-full border border-border/80 bg-background/80 shadow-sm hover:bg-secondary lg:inline-flex"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={onToggleSidebar}
@@ -92,7 +92,7 @@ export function Topbar({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-10 shrink-0 rounded-xl lg:hidden"
+              className="size-10 shrink-0 rounded-full border border-border/80 bg-background/80 shadow-sm hover:bg-secondary lg:hidden"
               aria-label="Open dashboard navigation"
             />
           }
@@ -104,8 +104,8 @@ export function Topbar({
           <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
             {pageTitle}
           </h1>
-          <p className="hidden text-xs text-muted-foreground sm:block">
-            {roleLabel} dashboard
+          <p className="hidden text-xs font-medium text-muted-foreground sm:block">
+            {roleLabel} workspace
           </p>
         </div>
       </div>
@@ -119,7 +119,7 @@ export function Topbar({
                 type="button"
                 variant="ghost"
                 aria-label="Open account menu"
-                className="h-11 gap-2 rounded-xl px-1.5 sm:gap-2.5 sm:px-2"
+                className="h-11 gap-2 rounded-full border border-border/80 bg-background/80 px-1.5 shadow-sm hover:bg-secondary sm:gap-2.5 sm:px-2"
               />
             }
           >
@@ -143,7 +143,7 @@ export function Topbar({
           <DropdownMenuContent
             align="end"
             sideOffset={8}
-            className="min-w-60 rounded-2xl border border-border bg-popover p-1.5 shadow-xl"
+            className="mentor-dashboard min-w-64 rounded-[1.5rem] border border-border bg-popover p-2 shadow-2xl"
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="px-3 py-2.5">
@@ -155,7 +155,7 @@ export function Topbar({
                 </span>
                 <Badge
                   variant="outline"
-                  className="mt-2 h-6 rounded-full border-primary/20 bg-primary/5 px-2.5 text-primary"
+                  className="mt-2 h-6 rounded-full border-primary/20 bg-accent/45 px-2.5 font-bold text-accent-foreground"
                 >
                   {roleLabel}
                 </Badge>
@@ -163,14 +163,14 @@ export function Topbar({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="h-10 cursor-pointer rounded-xl px-3"
+              className="h-10 cursor-pointer rounded-full px-3 font-semibold"
               onClick={() => router.push("/dashboard/profile")}
             >
               <UserRound className="size-4" aria-hidden="true" />
               Profile
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="h-10 cursor-pointer rounded-xl px-3"
+              className="h-10 cursor-pointer rounded-full px-3 font-semibold"
               onClick={() => router.push("/")}
             >
               <House className="size-4" aria-hidden="true" />

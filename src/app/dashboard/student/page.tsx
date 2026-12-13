@@ -76,12 +76,12 @@ export default function StudentDashboardPage() {
   return (
     <>
       <p className="eyebrow">Student overview</p>
-      <h1 className="mt-2 text-3xl font-bold">Welcome, {firstName}</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title mt-3">Welcome, {firstName}</h1>
+      <p className="dashboard-subtitle mt-2">
         Here is a snapshot of your learning journey.
       </p>
 
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Total Applied"
           value={isLoading ? "—" : applications.length}
@@ -108,10 +108,10 @@ export default function StudentDashboardPage() {
         />
       </div>
 
-      <section className="relative mt-7 overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/75 p-6 text-primary-foreground shadow-lg shadow-primary/15 sm:p-8">
+      <section className="dashboard-deep-panel relative mt-7 overflow-hidden rounded-[2rem] p-6 sm:p-8">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-10 size-64 rounded-full bg-white/10 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-10 size-64 rounded-full bg-[var(--mentor-lime)]/25 blur-3xl"
         />
         <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div className="max-w-xl">
@@ -132,7 +132,7 @@ export default function StudentDashboardPage() {
             <Button
               render={<Link href="/pricing" />}
               nativeButton={false}
-              className="h-11 shrink-0 rounded-full bg-background px-5 font-semibold text-white hover:bg-background/90"
+              className="h-11 shrink-0 rounded-full bg-[var(--mentor-lime)] px-5 font-bold text-[var(--mentor-deep)] shadow-lg hover:bg-[var(--mentor-lime)]/90"
             >
               Explore plans
             </Button>
@@ -141,7 +141,7 @@ export default function StudentDashboardPage() {
       </section>
 
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}

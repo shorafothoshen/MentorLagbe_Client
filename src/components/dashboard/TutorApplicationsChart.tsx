@@ -16,7 +16,7 @@ export function TutorApplicationsChart({
   applicationActivity: { month: string; applicants: number }[];
 }) {
   return (
-    <section className="mt-7 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+    <section className="dashboard-card mt-7 p-5 sm:p-6">
       <div className="mb-5">
         <h2 className="font-heading text-base font-bold tracking-tight text-foreground">
           Applicant activity
@@ -42,7 +42,7 @@ export function TutorApplicationsChart({
                 <stop
                   offset="0%"
                   stopColor="var(--primary)"
-                  stopOpacity={0.3}
+                  stopOpacity={0.38}
                 />
                 <stop
                   offset="95%"
@@ -74,9 +74,9 @@ export function TutorApplicationsChart({
               contentStyle={{
                 backgroundColor: "var(--popover)",
                 border: "1px solid var(--border)",
-                borderRadius: "12px",
+                borderRadius: "16px",
                 color: "var(--popover-foreground)",
-                boxShadow: "0 10px 30px rgb(0 0 0 / 0.12)",
+                boxShadow: "0 18px 45px color-mix(in oklch, var(--mentor-deep) 16%, transparent)",
               }}
               labelStyle={{
                 color: "var(--muted-foreground)",
@@ -88,7 +88,7 @@ export function TutorApplicationsChart({
               dataKey="applicants"
               name="Applicants"
               stroke="var(--primary)"
-              strokeWidth={2.5}
+              strokeWidth={3}
               fill="url(#tutor-applications-fill)"
               activeDot={{
                 r: 5,

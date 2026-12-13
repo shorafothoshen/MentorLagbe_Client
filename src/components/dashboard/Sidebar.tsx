@@ -132,19 +132,19 @@ export function Sidebar({
         title={collapsed ? label : undefined}
         aria-label={collapsed ? label : undefined}
         aria-current={active ? "page" : undefined}
-        className={`group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${
+        className={`group relative flex h-12 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-all duration-150 motion-reduce:transition-none ${
           collapsed ? "justify-center px-0" : ""
         } ${
           active
-            ? "text-primary"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "text-sidebar-primary-foreground shadow-lg shadow-black/15"
+            : "text-sidebar-foreground/72 hover:bg-white/10 hover:text-sidebar-foreground"
         }`}
       >
         {active && (
           <motion.span
             layoutId={`dashboard-active-pill-${variant}`}
             aria-hidden="true"
-            className="absolute inset-0 rounded-xl bg-primary/10"
+            className="absolute inset-0 rounded-full bg-gradient-to-r from-[var(--mentor-lime)] to-[color-mix(in_oklch,var(--mentor-lime)_72%,white)]"
             transition={
               reduceMotion
                 ? { duration: 0 }
@@ -152,10 +152,15 @@ export function Sidebar({
             }
           />
         )}
-        <Icon
-          className="relative z-10 size-[18px] shrink-0"
-          aria-hidden="true"
-        />
+        <span
+          className={`relative z-10 grid size-8 shrink-0 place-items-center rounded-full transition-colors ${
+            active
+              ? "bg-[var(--mentor-deep)]/12 text-[var(--mentor-deep)]"
+              : "bg-white/10 text-sidebar-foreground group-hover:bg-white/16"
+          }`}
+        >
+          <Icon className="size-[17px]" aria-hidden="true" />
+        </span>
         <span
           className={`relative z-10 truncate transition-[opacity,width] duration-200 motion-reduce:transition-none ${
             collapsed ? "w-0 overflow-hidden opacity-0" : "w-auto opacity-100"
@@ -169,21 +174,21 @@ export function Sidebar({
 
   return (
     <aside
-      className={`flex h-full flex-col bg-card text-card-foreground ${
-        variant === "desktop" ? "border-r border-border" : ""
-      } ${collapsed ? "px-2.5" : "px-4"}`}
+      className={`dashboard-deep-panel flex h-full flex-col overflow-hidden rounded-[2rem] border border-white/10 text-sidebar-foreground shadow-2xl shadow-[var(--mentor-deep)]/20 ${
+        collapsed ? "px-2.5" : "px-4"
+      }`}
     >
-      <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-border/70">
+      <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-white/10">
         <Link
           href="/"
           onClick={onNavigate}
           aria-label="MentorLagbe home"
           title={collapsed ? "MentorLagbe home" : undefined}
-          className={`group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`group flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mentor-lime)] ${
             collapsed ? "mx-auto" : ""
           }`}
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/75 text-primary-foreground shadow-sm transition-transform duration-200 group-hover:rotate-[-4deg] motion-reduce:transition-none">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[var(--mentor-lime)] text-[var(--mentor-deep)] shadow-lg shadow-black/15 transition-transform duration-200 group-hover:rotate-[-4deg] motion-reduce:transition-none">
             <GraduationCap className="size-5" aria-hidden="true" />
           </span>
           <span
@@ -193,7 +198,7 @@ export function Sidebar({
                 : "w-auto opacity-100"
             }`}
           >
-            Mentor<span className="text-primary">Lagbe</span>
+            Mentor<span className="text-[var(--mentor-lime)]">Lagbe</span>
           </span>
         </Link>
         {variant === "mobile" && (
@@ -201,7 +206,7 @@ export function Sidebar({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-9 shrink-0 rounded-xl"
+            className="size-9 shrink-0 rounded-full bg-white/10 text-sidebar-foreground hover:bg-white/16 hover:text-sidebar-foreground"
             aria-label="Close dashboard navigation"
             onClick={onNavigate}
           >
@@ -212,16 +217,29 @@ export function Sidebar({
 
       <nav aria-label={`${role} dashboard navigation`} className="flex-1 py-5">
         {!collapsed && (
-          <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+          <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.18em] text-sidebar-foreground/55 uppercase">
             {heading}
           </p>
         )}
-        <div className="space-y-1">{items.map(renderNavItem)}</div>
+        <div className="space-y-1.5">{items.map(renderNavItem)}</div>
       </nav>
 
-      <div className="shrink-0 border-t border-border/70 py-4">
+      <div className="shrink-0 border-t border-white/10 py-4">
         {!collapsed && (
-          <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+          <div className="mb-4 rounded-[1.35rem] border border-white/10 bg-white/8 p-4">
+            <p className="text-[10px] font-bold tracking-[0.18em] text-[var(--mentor-lime)] uppercase">
+              MentorLagbe workspace
+            </p>
+            <p className="mt-1.5 text-sm font-bold text-sidebar-foreground">
+              {heading}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-sidebar-foreground/65">
+              Your learning and teaching activity, organized in one place.
+            </p>
+          </div>
+        )}
+        {!collapsed && (
+          <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.18em] text-sidebar-foreground/55 uppercase">
             Account
           </p>
         )}
@@ -231,14 +249,13 @@ export function Sidebar({
           disabled={isLoggingOut}
           title={collapsed ? "Log out" : undefined}
           aria-label={collapsed ? "Log out" : undefined}
-          className={`group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none ${
+          className={`group flex h-12 w-full items-center gap-3 rounded-full px-3 text-sm font-semibold text-sidebar-foreground/75 transition-colors duration-150 hover:bg-white/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none ${
             collapsed ? "justify-center px-0" : ""
           }`}
         >
-          <LogOut
-            className="size-[18px] shrink-0"
-            aria-hidden="true"
-          />
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-white/16">
+            <LogOut className="size-[17px]" aria-hidden="true" />
+          </span>
           <span
             className={`truncate transition-[opacity,width] duration-200 motion-reduce:transition-none ${
               collapsed

@@ -13,12 +13,15 @@ export function TuitionCard({
   onRemoveSaved,
   onSave,
   isSaved = false,
+  variant = "default",
 }: {
   tuition: Tuition;
   onRemoveSaved?: () => void;
   onSave?: () => void;
   isSaved?: boolean;
+  variant?: "default" | "public" | "dashboard";
 }) {
+  const isPublic = variant !== "default";
   const tutorName = tuition.tutorName;
   const initials = tutorName
     .split(/\s+/)
@@ -33,7 +36,13 @@ export function TuitionCard({
   const detailHref = `/tuitions/${tuition._id}`;
 
   return (
-    <SpotlightCard className="group/card h-full overflow-hidden">
+    <SpotlightCard
+      className={
+        isPublic
+          ? "group/card h-full overflow-hidden rounded-[1.75rem] border-primary/10 shadow-md shadow-primary/5 hover:border-primary/35 hover:shadow-2xl hover:shadow-primary/15"
+          : "group/card h-full overflow-hidden"
+      }
+    >
       <article className="flex h-full flex-col">
         <div className="group/image relative aspect-video overflow-hidden bg-muted">
           <Image
@@ -83,7 +92,7 @@ export function TuitionCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col p-5">
+        <div className={isPublic ? "flex flex-1 flex-col p-5 sm:p-6" : "flex flex-1 flex-col p-5"}>
           <div className="flex items-center justify-between gap-3">
             <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
               {classLevel}
@@ -103,7 +112,11 @@ export function TuitionCard({
           <div className="mt-4 flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+              className={
+              isPublic
+                ? "grid size-11 place-items-center rounded-2xl bg-accent text-xs font-extrabold text-accent-foreground shadow-sm"
+                : "grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+            }
             >
               {initials}
             </span>
@@ -135,7 +148,11 @@ export function TuitionCard({
               render={<Link href={detailHref} />}
               nativeButton={false}
               variant="outline"
-              className="h-11 w-full rounded-full border-border font-semibold text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+              className={
+              isPublic
+                ? "h-11 w-full rounded-full border-primary/25 bg-primary/5 font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                : "h-11 w-full rounded-full border-border font-semibold text-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+            }
             >
               View Details
             </Button>

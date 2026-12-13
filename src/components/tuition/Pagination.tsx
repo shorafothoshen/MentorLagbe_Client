@@ -18,14 +18,14 @@ export function Pagination({
   return (
     <nav
       aria-label="Tuition pagination"
-      className="mt-8 flex flex-wrap items-center justify-center gap-2"
+      className="mt-10 flex flex-wrap items-center justify-center gap-2"
     >
       <Button
         type="button"
         variant="outline"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
-        className="h-10 rounded-full px-3 sm:px-4"
+        className="h-11 rounded-full border-primary/20 bg-card px-3 font-semibold shadow-sm hover:border-primary/40 hover:bg-primary/5 hover:text-primary sm:px-4"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
         <span className="hidden sm:inline">Previous</span>
@@ -45,7 +45,7 @@ export function Pagination({
               aria-current={isCurrent ? "page" : undefined}
               aria-label={`Page ${page}`}
               onClick={() => onPageChange(page)}
-              className="size-10 rounded-full p-0 font-semibold"
+              className={isCurrent ? "size-11 rounded-full bg-primary p-0 font-bold text-primary-foreground shadow-md shadow-primary/25" : "size-11 rounded-full border-primary/20 bg-card p-0 font-semibold shadow-sm hover:border-primary/40 hover:bg-primary/5 hover:text-primary"}
             >
               {page}
             </Button>
@@ -58,7 +58,7 @@ export function Pagination({
         variant="outline"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
-        className="h-10 rounded-full px-3 sm:px-4"
+        className="h-11 rounded-full border-primary/20 bg-card px-3 font-semibold shadow-sm hover:border-primary/40 hover:bg-primary/5 hover:text-primary sm:px-4"
       >
         <span className="hidden sm:inline">Next</span>
         <span className="sr-only sm:hidden">Next page</span>

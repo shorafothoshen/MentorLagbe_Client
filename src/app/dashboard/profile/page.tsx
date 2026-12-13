@@ -33,7 +33,7 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-input bg-background px-3.5 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "mt-1.5 w-full rounded-2xl border border-input bg-background/85 px-4 py-3 text-sm text-foreground shadow-inner outline-none transition placeholder:text-muted-foreground hover:border-primary/35 focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-accent/35 aria-invalid:border-destructive";
 
 export default function ProfilePage() {
   const { data: session } = authClient.useSession();
@@ -100,18 +100,18 @@ export default function ProfilePage() {
   return (
     <>
       <p className="eyebrow">Account settings</p>
-      <h1 className="mt-2 text-3xl font-bold">My profile</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title mt-3">My profile</h1>
+      <p className="dashboard-subtitle mt-2">
         Keep your contact details and introduction up to date.
       </p>
 
-      <section className="mx-auto mt-7 max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
+      <section className="dashboard-card mx-auto mt-7 max-w-5xl overflow-hidden">
         <div
           aria-hidden="true"
-          className="relative h-32 overflow-hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 sm:h-40"
+          className="dashboard-deep-panel relative h-32 overflow-hidden sm:h-40"
         >
           <div className="absolute -top-20 right-10 size-56 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute -bottom-24 left-1/4 size-64 rounded-full bg-indigo-200/20 blur-3xl" />
+          <div className="absolute -bottom-24 left-1/4 size-64 rounded-full bg-[var(--mentor-lime)]/25 blur-3xl" />
         </div>
 
         <div className="grid gap-7 px-5 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-9">
@@ -122,7 +122,7 @@ export default function ProfilePage() {
                   name: user?.name ?? "User",
                   image: user?.image,
                 }}
-                className="size-24 ring-4 ring-background"
+                className="size-24 shadow-xl ring-4 ring-card"
               />
               <p className="mt-3 text-center text-sm font-semibold text-foreground">
                 {user?.name ?? "Your profile"}
@@ -130,7 +130,7 @@ export default function ProfilePage() {
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <StatusBadge label={roleLabel} />
-              <span className="inline-flex h-6 items-center rounded-full border border-primary/20 bg-primary/10 px-2.5 text-xs font-semibold text-primary">
+              <span className="inline-flex h-7 items-center rounded-full border border-primary/20 bg-accent/45 px-3 text-xs font-bold text-accent-foreground shadow-sm">
                 {planLabel} plan
               </span>
             </div>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
               <Button
                 type="submit"
                 disabled={form.formState.isSubmitting}
-                className="h-11 rounded-full px-6 font-semibold"
+                className="h-11 rounded-full px-6 font-bold shadow-lg shadow-primary/15"
               >
                 {form.formState.isSubmitting ? (
                   <>

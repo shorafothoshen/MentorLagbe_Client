@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 export function CtaBanner() {
   return (
     <section className="page-wrap section-space">
-      <div className="relative isolate overflow-hidden rounded-3xl border border-primary/20 bg-primary px-6 py-12 shadow-xl shadow-primary/10 sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+      <div className="mentor-deep-panel relative isolate overflow-hidden rounded-[2.25rem] border border-primary/25 px-6 py-12 shadow-2xl shadow-primary/20 sm:px-10 sm:py-14 lg:px-16 lg:py-16">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"

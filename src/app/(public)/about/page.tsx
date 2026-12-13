@@ -65,14 +65,14 @@ const stats = [
 export default function AboutPage() {
   return (
     <>
-      <header className="relative isolate overflow-hidden pb-14 pt-28 sm:pb-20 sm:pt-36">
+      <header className="relative isolate overflow-hidden pb-16 pt-16 sm:pb-20 sm:pt-20">
         <div
           aria-hidden="true"
           className="bg-aurora bg-dot-grid absolute inset-0 -z-10 opacity-60"
         />
         <div className="page-wrap">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-semibold tracking-wide text-primary">
+            <span className="inline-flex items-center rounded-full border border-primary/15 bg-accent/70 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-accent-foreground shadow-sm">
               About MentorLagbe
             </span>
             <h1 className="mt-4 font-heading text-4xl leading-tight font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
@@ -87,7 +87,7 @@ export default function AboutPage() {
               <Button
                 render={<Link href="/tuitions" />}
                 nativeButton={false}
-                className="h-11 rounded-full px-6 font-semibold"
+                className="h-12 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
               >
                 Explore tuitions
               </Button>
@@ -95,7 +95,7 @@ export default function AboutPage() {
                 render={<Link href="/sign-up?role=tutor" />}
                 nativeButton={false}
                 variant="outline"
-                className="h-11 rounded-full px-6 font-semibold"
+                className="h-12 rounded-full border-primary/25 bg-card/80 px-7 font-bold text-primary shadow-sm hover:border-primary/45 hover:bg-primary/5"
               >
                 Join as a tutor
               </Button>
@@ -138,7 +138,7 @@ export default function AboutPage() {
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className="glass flex min-h-32 flex-col justify-between rounded-2xl p-4 sm:min-h-36 sm:p-5"
+                className="glass flex min-h-32 flex-col justify-between rounded-[1.5rem] border-primary/10 p-4 shadow-md shadow-primary/5 sm:min-h-36 sm:p-5"
               >
                 <p className="text-xs font-semibold text-muted-foreground sm:text-sm">
                   {stat.label}

@@ -81,9 +81,9 @@ export default function SignInPage() {
   const passwordError = form.formState.errors.password?.message;
 
   return (
-    <div className="rounded-3xl border border-border/80 bg-card/85 p-6 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-8">
+    <div className="mentor-card p-6 backdrop-blur-xl sm:p-8">
       <div className="mb-7">
-        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+        <p className="inline-flex rounded-full bg-accent/70 px-3 py-1 text-xs font-extrabold tracking-[0.14em] text-accent-foreground uppercase">
           Welcome back
         </p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground">
@@ -109,7 +109,7 @@ export default function SignInPage() {
             placeholder="you@example.com"
             aria-invalid={Boolean(emailError)}
             aria-describedby={emailError ? "sign-in-email-error" : undefined}
-            className="h-12 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            className="h-12 w-full rounded-2xl border border-input bg-background px-4 shadow-sm transition hover:border-primary/35 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
             {...form.register("email")}
           />
           {emailError && (
@@ -139,7 +139,7 @@ export default function SignInPage() {
               aria-describedby={
                 passwordError ? "sign-in-password-error" : undefined
               }
-              className="h-12 w-full rounded-xl border border-input bg-background px-3.5 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+              className="h-12 w-full rounded-2xl border border-input bg-background px-4 shadow-sm transition hover:border-primary/35 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
               {...form.register("password")}
             />
             <button
@@ -166,7 +166,7 @@ export default function SignInPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 shadow-md shadow-primary/25 hover:shadow-lg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? (
             <>

@@ -138,9 +138,9 @@ export default function TuitionsPage() {
 
   return (
     <>
-      <header className="relative isolate overflow-hidden border-b border-border/70 bg-aurora bg-dot-grid">
-        <div className="page-wrap py-12 md:py-16">
-          <span className="inline-flex items-center rounded-full border border-primary/15 bg-background/75 px-3 py-1 text-xs font-semibold tracking-wide text-primary shadow-sm backdrop-blur">
+      <header className="relative isolate overflow-hidden border-b border-primary/10 bg-aurora bg-dot-grid">
+        <div className="page-wrap py-14 md:py-20">
+          <span className="inline-flex items-center rounded-full border border-primary/15 bg-accent/70 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-accent-foreground shadow-sm backdrop-blur">
             Browse opportunities
           </span>
           <h1 className="mt-4 max-w-3xl font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
@@ -188,6 +188,7 @@ export default function TuitionsPage() {
                     className="h-full"
                   >
                     <TuitionCard
+                      variant="public"
                       tuition={tuition}
                       isSaved={savedTuitionIds.includes(tuition._id)}
                       onSave={() => void handleSaveTuition(tuition._id)}
@@ -195,7 +196,7 @@ export default function TuitionsPage() {
                   </motion.div>
                 ))
               ) : isLoading ? (
-                <div className="col-span-full rounded-3xl border border-dashed border-border bg-card/60 px-6 py-10 text-center text-sm text-muted-foreground">
+                <div className="mentor-card col-span-full border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
                   Loading tuitions...
                 </div>
               ) : (
@@ -212,9 +213,9 @@ export default function TuitionsPage() {
                       : { opacity: 0, y: -8, scale: 0.98 }
                   }
                   transition={cardTransition}
-                  className="col-span-full flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-10 text-center"
+                  className="mentor-card col-span-full flex min-h-72 flex-col items-center justify-center border-dashed px-6 py-10 text-center"
                 >
-                  <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+                  <span className="grid size-14 place-items-center rounded-[1.25rem] bg-accent text-accent-foreground shadow-md shadow-primary/10">
                     <SearchX className="size-6" aria-hidden="true" />
                   </span>
                   <h2 className="mt-5 font-heading text-xl font-bold text-foreground">

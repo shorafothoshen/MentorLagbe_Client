@@ -13,7 +13,7 @@ export default function PublicLayout({
   const pathname = usePathname();
 
   return (
-    <>
+    <div className="mentor-public min-h-screen">
       <Navbar showProgress={false} />
       <ScrollProgress />
       <main
@@ -23,6 +23,6 @@ export default function PublicLayout({
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

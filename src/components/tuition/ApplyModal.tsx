@@ -251,8 +251,8 @@ export function ApplyModal({
       />
 
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-foreground/30 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-[51] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl outline-none transition duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:p-8">
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-emerald-950/45 backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Popup className="mentor-public fixed top-1/2 left-1/2 z-[51] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[2rem] border border-primary/15 bg-card p-6 text-card-foreground shadow-2xl shadow-primary/20 outline-none transition duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -392,7 +392,7 @@ export function ApplyModal({
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-border/70 bg-background/60 p-5">
+                <div className="mentor-soft-panel mt-4 rounded-[1.5rem] p-5">
                   <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                     Upgrade option
                   </p>
@@ -468,7 +468,7 @@ export function ApplyModal({
                         ? `application-phone-error-${tuition._id}`
                         : undefined
                     }
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+                    className="h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground hover:border-primary/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
                     {...form.register("phone")}
                   />
                   {form.formState.errors.phone && (
@@ -546,7 +546,7 @@ export function ApplyModal({
                         ? `application-note-error-${tuition._id}`
                         : undefined
                     }
-                    className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+                    className="w-full resize-y rounded-2xl border border-input bg-background px-4 py-3 text-sm leading-6 text-foreground outline-none transition placeholder:text-muted-foreground hover:border-primary/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
                     {...form.register("learningNote")}
                   />
                   {form.formState.errors.learningNote && (
@@ -563,7 +563,7 @@ export function ApplyModal({
                 <Button
                   type="submit"
                   disabled={form.formState.isSubmitting}
-                  className="mt-2 h-11 w-full rounded-full font-semibold"
+                  className="mt-2 h-12 w-full rounded-full bg-primary font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
                 >
                   {form.formState.isSubmitting
                     ? "Sending application..."

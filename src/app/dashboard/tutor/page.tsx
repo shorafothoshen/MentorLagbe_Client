@@ -59,17 +59,17 @@ export default function TutorDashboardPage() {
   return (
     <>
       <p className="eyebrow">Tutor overview</p>
-      <h1 className="mt-2 text-3xl font-bold">Your teaching dashboard</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title mt-3">Your teaching dashboard</h1>
+      <p className="dashboard-subtitle mt-2">
         Manage your listings and discover new learners.
       </p>
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}
 
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatsCard
           title="Total Posted"
           value={isLoading ? "—" : tuitions.length}

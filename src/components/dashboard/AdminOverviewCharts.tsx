@@ -24,7 +24,7 @@ type AdminOverviewChartsProps = {
 const roleColors: Record<AdminUserRole, string> = {
   Student: "var(--primary)",
   Tutor: "var(--accent)",
-  Admin: "var(--muted-foreground)",
+  Admin: "var(--chart-4)",
 };
 
 const formatCurrency = (amount: number) =>
@@ -33,9 +33,9 @@ const formatCurrency = (amount: number) =>
 const tooltipStyle = {
   backgroundColor: "var(--popover)",
   border: "1px solid var(--border)",
-  borderRadius: "12px",
+  borderRadius: "16px",
   color: "var(--popover-foreground)",
-  boxShadow: "0 10px 30px rgb(0 0 0 / 0.12)",
+  boxShadow: "0 18px 45px color-mix(in oklch, var(--mentor-deep) 16%, transparent)",
 };
 
 export function AdminOverviewCharts({
@@ -51,7 +51,7 @@ export function AdminOverviewCharts({
 
   return (
     <div className="mt-7 grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-      <section className="min-w-0 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+      <section className="dashboard-card min-w-0 p-5 sm:p-6">
         <div className="mb-5">
           <h2 className="font-heading text-base font-bold tracking-tight text-foreground">
             Revenue
@@ -97,7 +97,7 @@ export function AdminOverviewCharts({
                 dataKey="revenue"
                 name="Revenue"
                 fill="var(--primary)"
-                radius={[7, 7, 0, 0]}
+                radius={[10, 10, 0, 0]}
                 maxBarSize={44}
               />
             </BarChart>
@@ -105,7 +105,7 @@ export function AdminOverviewCharts({
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+      <section className="dashboard-card min-w-0 p-5 sm:p-6">
         <div className="mb-2">
           <h2 className="font-heading text-base font-bold tracking-tight text-foreground">
             User roles
@@ -148,7 +148,7 @@ export function AdminOverviewCharts({
           {roleCounts.map((entry) => (
             <li
               key={entry.role}
-              className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"
+              className="flex items-center justify-center gap-1.5 rounded-full bg-muted/65 px-2 py-1.5 text-xs text-muted-foreground"
             >
               <span
                 className="size-2 shrink-0 rounded-full"

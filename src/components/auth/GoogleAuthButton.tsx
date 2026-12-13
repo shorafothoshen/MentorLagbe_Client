@@ -50,7 +50,7 @@ export function GoogleAuthButton({
       type="button"
       disabled={isLoading}
       onClick={startGoogleAuth}
-      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted hover:shadow-sm active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/20 bg-card px-4 text-sm font-bold text-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:bg-secondary/60 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {isLoading ? (
         <LoaderCircle

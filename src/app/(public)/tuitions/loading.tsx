@@ -16,7 +16,7 @@ export default function Loading() {
         aria-label="Loading tuition listings"
         aria-busy="true"
       >
-        <div className="glass hidden rounded-2xl p-4 lg:block">
+        <div className="glass hidden rounded-[1.75rem] border-primary/10 p-4 shadow-xl shadow-primary/10 lg:block">
           <div className="grid gap-3 xl:grid-cols-[minmax(220px,1.4fr)_repeat(3,minmax(145px,1fr))_auto]">
             <Shimmer className="h-11 rounded-xl" />
             <Shimmer className="h-11 rounded-xl" />
@@ -30,7 +30,7 @@ export default function Loading() {
           {Array.from({ length: 9 }, (_, index) => (
             <div
               key={index}
-              className="h-full overflow-hidden rounded-2xl border border-border bg-card"
+              className="h-full overflow-hidden mentor-card"
             >
               <Shimmer className="aspect-video w-full rounded-none" />
               <div className="space-y-4 p-5">

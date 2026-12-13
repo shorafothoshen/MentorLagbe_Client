@@ -5,6 +5,8 @@ import { HowItWorks } from "@/components/home/HowItWorks"
 import { PricingSection } from "@/components/home/PricingSection"
 import { Testimonials } from "@/components/home/Testimonials"
 import { CtaBanner } from "@/components/home/CtaBanner"
+import { HomeFaq } from "@/components/home/HomeFaq"
+import { WhyChooseUs } from "@/components/home/WhyChooseUs"
 
 export default function HomePage() {
   return (
@@ -13,8 +15,10 @@ export default function HomePage() {
       <TopSubjects />
       <FeaturedTuitions />
       <HowItWorks />
+      <WhyChooseUs />
       <PricingSection />
       <Testimonials />
+      <HomeFaq />
       <CtaBanner />
     </>
   )

@@ -10,7 +10,7 @@ export default function Loading() {
       <Skeleton className="h-5 w-28 rounded-full" />
       <div className="mt-5 grid items-start gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] xl:gap-9">
         <div className="min-w-0 space-y-7">
-          <div className="overflow-hidden rounded-3xl border border-border bg-card">
+          <div className="overflow-hidden mentor-card">
             <Skeleton className="aspect-video w-full rounded-none" />
             <div className="space-y-4 p-5 sm:p-7 lg:p-8">
               <div className="flex flex-wrap gap-2">
@@ -41,7 +41,7 @@ export default function Loading() {
             </div>
           </section>
 
-          <section className="space-y-4 rounded-3xl border border-border bg-card p-5 sm:p-7">
+          <section className="space-y-4 mentor-card p-5 sm:p-7">
             <Skeleton className="h-7 w-48" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />

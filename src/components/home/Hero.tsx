@@ -85,7 +85,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="relative isolate overflow-hidden bg-background">
+    <section className="relative isolate overflow-hidden">
       <style jsx global>{`
         @keyframes hero-float {
           0%,
@@ -149,7 +149,7 @@ export function Hero() {
             <form
               action="/tuitions"
               method="get"
-              className="glass mt-8 grid gap-2 rounded-2xl p-2 shadow-lg shadow-primary/5 sm:grid-cols-[1fr_150px_auto] sm:items-center"
+              className="glass mt-8 grid gap-2 rounded-[1.75rem] p-2 shadow-xl shadow-primary/10 ring-1 ring-primary/10 sm:grid-cols-[1fr_150px_auto] sm:items-center sm:rounded-full"
             >
               <label className="flex min-w-0 items-center gap-3 px-3">
                 <Search
@@ -178,7 +178,7 @@ export function Hero() {
               </label>
               <Button
                 type="submit"
-                className="h-11 rounded-xl bg-gradient-to-r from-primary to-primary/80 px-5 font-semibold text-primary-foreground shadow-sm hover:shadow-md"
+                className="h-11 rounded-full bg-primary px-6 font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90 hover:shadow-lg"
               >
                 Search
               </Button>
@@ -246,10 +246,10 @@ export function Hero() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[520px] py-5 sm:py-8 lg:py-10">
-            <div className="pointer-events-none absolute -inset-8 rounded-[45%] bg-primary/10 blur-3xl" />
+            <div className="pointer-events-none absolute -inset-8 rounded-[45%] bg-accent/35 blur-3xl" />
             <div
               ref={imageFrameRef}
-              className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xl shadow-primary/10 will-change-transform motion-reduce:transform-none"
+              className="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] border-4 border-card bg-card shadow-2xl shadow-primary/20 ring-1 ring-primary/15 will-change-transform motion-reduce:transform-none"
             >
               <Image
                 src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85"
@@ -272,7 +272,7 @@ export function Hero() {
               </div>
             </div>
 
-            <div className="hero-floating-card glass absolute -left-2 top-10 flex items-center gap-3 rounded-2xl p-3 shadow-lg shadow-foreground/10 [animation:hero-float_6s_ease-in-out_infinite] sm:-left-8 sm:top-16 sm:p-4 motion-reduce:animate-none">
+            <div className="hero-floating-card glass absolute -left-2 top-10 flex items-center gap-3 rounded-[1.35rem] p-3 shadow-xl shadow-primary/15 [animation:hero-float_6s_ease-in-out_infinite] sm:-left-8 sm:top-16 sm:p-4 motion-reduce:animate-none">
               <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
                 <UsersRound className="size-5" aria-hidden="true" />
               </span>
@@ -284,7 +284,7 @@ export function Hero() {
               </span>
             </div>
 
-            <div className="hero-floating-card glass absolute -right-2 top-[42%] flex items-center gap-3 rounded-2xl p-3 shadow-lg shadow-foreground/10 [animation:hero-float-gentle_7s_ease-in-out_infinite] sm:-right-8 sm:p-4 motion-reduce:animate-none">
+            <div className="hero-floating-card glass absolute -right-2 top-[42%] flex items-center gap-3 rounded-[1.35rem] p-3 shadow-xl shadow-primary/15 [animation:hero-float-gentle_7s_ease-in-out_infinite] sm:-right-8 sm:p-4 motion-reduce:animate-none">
               <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Video className="size-5" aria-hidden="true" />
               </span>
@@ -296,7 +296,7 @@ export function Hero() {
               </span>
             </div>
 
-            <div className="hero-floating-card glass absolute -bottom-1 left-4 flex items-center gap-3 rounded-2xl p-3 shadow-lg shadow-foreground/10 [animation:hero-float_8s_ease-in-out_infinite] sm:bottom-3 sm:left-10 sm:p-4 motion-reduce:animate-none">
+            <div className="hero-floating-card glass absolute -bottom-1 left-4 flex items-center gap-3 rounded-[1.35rem] p-3 shadow-xl shadow-primary/15 [animation:hero-float_8s_ease-in-out_infinite] sm:bottom-3 sm:left-10 sm:p-4 motion-reduce:animate-none">
               <span className="grid size-10 place-items-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                 <Star className="size-5" fill="currentColor" aria-hidden="true" />
               </span>

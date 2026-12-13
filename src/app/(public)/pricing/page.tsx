@@ -77,14 +77,14 @@ export default function PricingPage() {
             className="mb-9"
           />
 
-          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+          <div className="mentor-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <caption className="sr-only">
                   Comparison of MentorLagbe Free and Pro membership features
                 </caption>
                 <thead>
-                  <tr className="border-b border-border bg-muted/50">
+                  <tr className="border-b border-primary/10 bg-secondary/70">
                     <th
                       scope="col"
                       className="w-[36%] px-5 py-4 text-sm font-semibold text-muted-foreground sm:px-7"
@@ -146,7 +146,7 @@ export default function PricingPage() {
             className="mb-9"
           />
 
-          <Accordion className="mx-auto max-w-3xl overflow-hidden rounded-3xl border border-border bg-card px-5 sm:px-7">
+          <Accordion className="mentor-card mx-auto max-w-3xl overflow-hidden px-5 sm:px-7">
             {faqs.map((faq, index) => (
               <AccordionItem
                 key={faq.question}

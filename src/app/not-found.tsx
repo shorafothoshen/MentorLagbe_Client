@@ -4,8 +4,8 @@ import { buttonVariants } from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
-    <main className="relative isolate flex min-h-[80vh] items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
-      <section className="w-full max-w-2xl rounded-3xl border border-border/80 bg-card/85 p-7 text-center shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-10">
+    <main className="mentor-public relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
+      <section className="mentor-card w-full max-w-2xl p-7 text-center backdrop-blur-xl sm:p-10">
         <div
           aria-hidden="true"
           className="font-heading text-[clamp(8rem,30vw,15rem)] leading-[0.85] font-extrabold tracking-[-0.08em] text-primary/15"
@@ -30,7 +30,7 @@ export default function NotFound() {
           href="/"
           className={buttonVariants({
             size: "lg",
-            className: "mt-7 h-11 rounded-full px-6",
+            className: "mt-7 h-12 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90",
           })}
         >
           Back to Home

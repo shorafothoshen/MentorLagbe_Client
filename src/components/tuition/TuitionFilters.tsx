@@ -103,7 +103,7 @@ function FilterSelect({
     >
       <Select.Trigger
         aria-label={label}
-        className="flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-background/80 px-3 text-left text-sm text-foreground outline-none transition-colors hover:border-primary/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-full border border-input bg-card px-4 text-left text-sm font-medium text-foreground shadow-sm outline-none transition hover:border-primary/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         <Select.Value placeholder={placeholder} className="truncate" />
         <Select.Icon className="shrink-0 text-muted-foreground">
@@ -112,13 +112,13 @@ function FilterSelect({
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner className="z-[70] outline-none" sideOffset={5}>
-          <Select.Popup className="max-h-(--available-height) min-w-(--anchor-width) overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          <Select.Popup className="mentor-public max-h-(--available-height) min-w-(--anchor-width) overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl ring-1 ring-primary/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <Select.List className="max-h-72 overflow-y-auto p-1">
               {options.map((option) => (
                 <Select.Item
                   key={option.value}
                   value={option.value}
-                  className="relative flex cursor-default items-center rounded-lg py-2 pr-9 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
+                  className="relative flex cursor-default items-center rounded-xl py-2.5 pr-9 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
                 >
                   <Select.ItemText>{option.label}</Select.ItemText>
                   <Select.ItemIndicator className="absolute right-3 inline-flex items-center justify-center">
@@ -146,7 +146,7 @@ function FilterControls({
       <label className="relative block min-w-0">
         <span className="sr-only">Search tuitions</span>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-primary"
           aria-hidden="true"
         />
         <input
@@ -154,7 +154,7 @@ function FilterControls({
           value={filters.search}
           onChange={(event) => onFilterChange("search", event.target.value)}
           placeholder="Search subject, tutor, location..."
-          className="h-11 w-full rounded-xl border border-input bg-background/80 pr-3 pl-10 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="h-12 w-full rounded-full border border-input bg-card pr-4 pl-11 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground hover:border-primary/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         />
       </label>
 
@@ -185,7 +185,7 @@ function FilterControls({
         variant="outline"
         disabled={!hasFilters}
         onClick={onClear}
-        className="h-11 rounded-xl px-4 font-semibold"
+        className="h-12 rounded-full px-5 font-bold"
       >
         <X className="size-4" aria-hidden="true" />
         Clear
@@ -203,7 +203,7 @@ export function TuitionFilters({
 }: TuitionFiltersProps) {
   return (
     <>
-      <div className="sticky top-20 z-30 hidden rounded-2xl border border-border/70 bg-background/80 p-4 shadow-lg shadow-foreground/5 backdrop-blur-xl lg:block">
+      <div className="glass sticky top-24 z-30 hidden rounded-[1.75rem] border-primary/10 p-4 shadow-xl shadow-primary/10 lg:block">
         <FilterControls
           filters={filters}
           onFilterChange={onFilterChange}
@@ -233,7 +233,7 @@ export function TuitionFilters({
           </SheetTrigger>
           <SheetContent
             side="bottom"
-            className="max-h-[88dvh] rounded-t-3xl border-border bg-background px-0 pt-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+            className="mentor-public max-h-[88dvh] rounded-t-[2rem] border-border bg-background px-0 pt-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           >
             <SheetHeader className="border-b border-border px-5 py-5">
               <SheetTitle className="font-heading text-lg font-bold">

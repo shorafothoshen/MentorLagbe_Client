@@ -155,9 +155,9 @@ export default function SignUpPage() {
   const roleError = form.formState.errors.role?.message;
 
   return (
-    <div className="rounded-3xl border border-border/80 bg-card/85 p-6 shadow-xl shadow-foreground/5 backdrop-blur-xl sm:p-8">
+    <div className="mentor-card p-6 backdrop-blur-xl sm:p-8">
       <div className="mb-6">
-        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+        <p className="inline-flex rounded-full bg-accent/70 px-3 py-1 text-xs font-extrabold tracking-[0.14em] text-accent-foreground uppercase">
           Join the community
         </p>
         <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-foreground">
@@ -183,7 +183,7 @@ export default function SignUpPage() {
             placeholder="Your name"
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? "sign-up-name-error" : undefined}
-            className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            className="h-12 w-full rounded-2xl border border-input bg-background px-4 shadow-sm transition hover:border-primary/35 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
             {...form.register("fullName")}
           />
           {nameError && (
@@ -205,7 +205,7 @@ export default function SignUpPage() {
             placeholder="you@example.com"
             aria-invalid={Boolean(emailError)}
             aria-describedby={emailError ? "sign-up-email-error" : undefined}
-            className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+            className="h-12 w-full rounded-2xl border border-input bg-background px-4 shadow-sm transition hover:border-primary/35 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
             {...form.register("email")}
           />
           {emailError && (
@@ -230,7 +230,7 @@ export default function SignUpPage() {
               aria-describedby={
                 passwordError ? "sign-up-password-error" : undefined
               }
-              className="h-11 w-full rounded-xl border border-input bg-background px-3.5 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
+              className="h-12 w-full rounded-2xl border border-input bg-background px-4 shadow-sm transition hover:border-primary/35 pr-12 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive"
               {...form.register("password")}
             />
             <button
@@ -266,7 +266,7 @@ export default function SignUpPage() {
             name="image"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            className="block w-full cursor-pointer rounded-xl border border-input bg-background text-sm text-muted-foreground file:mr-3 file:cursor-pointer file:border-0 file:bg-muted file:px-3.5 file:py-2.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted/70"
+            className="block w-full cursor-pointer overflow-hidden rounded-2xl border border-input bg-background text-sm text-muted-foreground shadow-sm transition hover:border-primary/35 file:mr-3 file:cursor-pointer file:border-0 file:bg-secondary file:px-4 file:py-3 file:text-sm file:font-bold file:text-secondary-foreground hover:file:bg-accent/70"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             JPEG, PNG, or WebP - up to 5 MB.
@@ -296,9 +296,9 @@ export default function SignUpPage() {
                       shouldValidate: true,
                     })
                   }
-                  className={`flex min-h-24 cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`flex min-h-24 cursor-pointer flex-col items-start rounded-[1.35rem] border p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isSelected
-                      ? "border-primary bg-primary/5 shadow-sm shadow-primary/10"
+                      ? "border-primary bg-secondary/80 shadow-md shadow-primary/15 ring-1 ring-primary/20"
                       : "border-border bg-background hover:border-primary/40"
                   }`}
                 >
@@ -320,7 +320,7 @@ export default function SignUpPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 shadow-md shadow-primary/25 hover:shadow-lg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? (
             <>

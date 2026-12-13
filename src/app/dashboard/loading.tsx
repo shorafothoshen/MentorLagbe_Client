@@ -4,7 +4,7 @@ function MobileRowSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="space-y-3 rounded-xl border border-border/80 bg-background/70 p-4"
+      className="space-y-3 rounded-[1.25rem] border border-border/80 bg-background/80 p-4 shadow-sm"
     >
       <Shimmer className="h-4 w-2/3" />
       <div className="flex items-center justify-between gap-4">
@@ -39,7 +39,7 @@ export default function DashboardLoading() {
         {Array.from({ length: 4 }, (_, index) => (
           <article
             key={index}
-            className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm"
+            className="dashboard-card p-5"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-4">
@@ -57,7 +57,7 @@ export default function DashboardLoading() {
         aria-label="Loading dashboard charts"
         className="grid gap-5 xl:grid-cols-[1.4fr_1fr]"
       >
-        <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+        <div className="dashboard-card p-5 sm:p-6">
           <Shimmer className="h-5 w-36" />
           <Shimmer className="mt-2 h-4 w-56 max-w-full" />
           <div className="mt-6 flex h-56 items-end gap-3 border-b border-border/70 px-4">
@@ -70,7 +70,7 @@ export default function DashboardLoading() {
             ))}
           </div>
         </div>
-        <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+        <div className="dashboard-card p-5 sm:p-6">
           <Shimmer className="h-5 w-32" />
           <Shimmer className="mt-2 h-4 w-48 max-w-full" />
           <div className="flex h-56 items-center justify-center">
@@ -79,12 +79,12 @@ export default function DashboardLoading() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+      <section className="dashboard-card overflow-hidden">
         <header className="border-b border-border/80 px-5 py-4 sm:px-6">
           <Shimmer className="h-5 w-40" />
         </header>
         <div className="hidden md:block">
-          <div className="grid grid-cols-5 gap-5 border-b border-border/70 bg-muted/45 px-5 py-3">
+          <div className="grid grid-cols-5 gap-5 border-b border-border/70 bg-secondary/55 px-5 py-3">
             {Array.from({ length: 5 }, (_, index) => (
               <Shimmer key={index} className="h-3 w-20" />
             ))}

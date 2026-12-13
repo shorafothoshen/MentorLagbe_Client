@@ -53,13 +53,13 @@ export default function SavedTuitionsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Saved tuitions</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title">Saved tuitions</h1>
+      <p className="dashboard-subtitle mt-2">
         Revisit the tuition opportunities you bookmarked.
       </p>
 
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}
@@ -69,12 +69,13 @@ export default function SavedTuitionsPage() {
             <TuitionCard
               key={savedTuition._id}
               tuition={savedTuition}
+              variant="dashboard"
               onRemoveSaved={() => void removeSavedTuition(savedTuition)}
             />
           ))}
         </div>
       ) : isLoading ? (
-        <p className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+        <p className="dashboard-soft-panel mt-6 border-dashed p-8 text-center text-sm font-medium text-muted-foreground">
           Loading saved tuitions…
         </p>
       ) : (
@@ -86,7 +87,7 @@ export default function SavedTuitionsPage() {
               <Button
                 render={<Link href="/tuitions" />}
                 nativeButton={false}
-                className="h-10 rounded-full px-5"
+                className="h-10 rounded-full px-5 font-bold shadow-lg shadow-primary/15"
               >
                 Browse tuitions
               </Button>

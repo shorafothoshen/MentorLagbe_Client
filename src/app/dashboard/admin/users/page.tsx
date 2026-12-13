@@ -76,10 +76,10 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Users</h1>
-      <p className="muted mt-2">Review member accounts and update their roles.</p>
+      <h1 className="dashboard-title">Users</h1>
+      <p className="dashboard-subtitle mt-2">Review member accounts and update their roles.</p>
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}

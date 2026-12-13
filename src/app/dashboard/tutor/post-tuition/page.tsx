@@ -51,14 +51,14 @@ export default function PostTuitionPage() {
   return (
     <>
       <p className="eyebrow">Grow your teaching practice</p>
-      <h1 className="mt-2 text-3xl font-bold">Post a tuition</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title mt-3">Post a tuition</h1>
+      <p className="dashboard-subtitle mt-2">
         Share the opportunity with students looking for a tutor.
       </p>
 
-      <aside className="mt-6 flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary/[0.045] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <aside className="dashboard-soft-panel mt-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--mentor-lime)] text-[var(--mentor-deep)] shadow-md">
             <Sparkles className="size-5" aria-hidden="true" />
           </span>
           <div>
@@ -78,7 +78,7 @@ export default function PostTuitionPage() {
           render={<Link href="/pricing" />}
           nativeButton={false}
           variant="outline"
-          className="h-10 shrink-0 rounded-full border-primary/25 px-4 font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+          className="h-10 shrink-0 rounded-full border-primary/25 bg-card/80 px-4 font-bold text-primary shadow-sm hover:bg-primary hover:text-primary-foreground"
         >
           Compare plans
           <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function PostTuitionPage() {
       </aside>
 
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}

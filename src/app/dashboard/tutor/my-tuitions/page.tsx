@@ -158,12 +158,12 @@ export default function MyTuitionsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">My tuitions</h1>
-      <p className="muted mt-2">
+      <h1 className="dashboard-title">My tuitions</h1>
+      <p className="dashboard-subtitle mt-2">
         Manage each listing, its approval status, and visibility.
       </p>
       {loadError && (
-        <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+        <p role="alert" className="dashboard-alert mt-6">
           {loadError}
         </p>
       )}
