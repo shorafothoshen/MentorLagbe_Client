@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 
@@ -8,9 +9,19 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 type ErrorPageProps = {
   error: Error & { digest?: string };
   reset: () => void;
+  retry: () => void;
 };
 
-export default function ErrorPage({ reset }: ErrorPageProps) {
+export default function ErrorPage({ error, reset, retry }: ErrorPageProps) {
+  useEffect(() => {
+    // Surface the real failure (with its digest, to match server logs)
+    // instead of silently swallowing it.
+    console.error("[app error]", error?.digest ?? "", error);
+  }, [error]);
+
+  // `retry` re-fetches and re-renders the segment, which is what recovers
+  // from Server Component errors; `reset` only clears local error state.
+  const handleRetry = retry ?? reset;
   return (
     <main className="mentor-public relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-aurora bg-dot-grid px-4 py-16">
       <section
@@ -34,7 +45,7 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <Button
             type="button"
-            onClick={reset}
+            onClick={handleRetry}
             className="h-12 rounded-full bg-primary px-7 font-bold text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
           >
             Try again

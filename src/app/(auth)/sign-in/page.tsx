@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -29,7 +28,6 @@ const signInSchema = z.object({
 type SignInValues = z.infer<typeof signInSchema>;
 
 export default function SignInPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<SignInValues>({
@@ -62,8 +60,13 @@ export default function SignInPage() {
         }
 
         toast.success("Signed in successfully");
-        router.replace("/dashboard");
-        router.refresh();
+        // Confirm the session cookie is readable (and let the server populate
+        // the cookie cache) before navigating, then do a full navigation.
+        // A soft router.replace("/dashboard") fired immediately after the
+        // sign-in response could race the cookie being applied, hitting the
+        // dashboard's server-side session check with no usable session.
+        await authClient.getSession().catch(() => null);
+        window.location.replace("/dashboard");
       } catch (error) {
         toast.error("Could not sign in", {
           description:
