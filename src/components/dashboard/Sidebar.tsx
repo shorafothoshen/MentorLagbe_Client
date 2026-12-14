@@ -249,11 +249,11 @@ export function Sidebar({
           disabled={isLoggingOut}
           title={collapsed ? "Log out" : undefined}
           aria-label={collapsed ? "Log out" : undefined}
-          className={`group flex h-12 w-full items-center gap-3 rounded-full px-3 text-sm font-semibold text-sidebar-foreground/75 transition-colors duration-150 hover:bg-white/10 hover:text-sidebar-foreground disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none ${
+          className={`group flex h-12 w-full items-center gap-3 rounded-full px-3 text-sm font-semibold text-red-400/90 transition-colors duration-150 hover:bg-red-500/15 hover:text-red-300 disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none ${
             collapsed ? "justify-center px-0" : ""
           }`}
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-white/16">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-red-500/15 text-red-400 transition-colors group-hover:bg-red-500/25 group-hover:text-red-300">
             <LogOut className="size-[17px]" aria-hidden="true" />
           </span>
           <span
