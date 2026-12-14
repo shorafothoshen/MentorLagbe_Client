@@ -133,7 +133,7 @@ export function TuitionCard({
               <div>
                 <p className="text-xs text-muted-foreground">Monthly fee</p>
                 <p className="mt-1 text-lg font-bold tracking-tight text-primary">
-                  ৳ {new Intl.NumberFormat("en-BD").format(monthlyFee)}
+                  {new Intl.NumberFormat("en-BD").format(monthlyFee)}
                   <span className="ml-1 text-xs font-medium text-muted-foreground">
                     / month
                   </span>

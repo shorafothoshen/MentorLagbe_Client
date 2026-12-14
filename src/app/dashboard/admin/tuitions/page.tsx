@@ -17,7 +17,6 @@ import {
   getAdminTuitions,
   updateAdminTuitionApproval,
 } from "@/lib/api";
-import { formatCurrency } from "@/lib/utils";
 import type {
   AdminTuition,
   AdminTuitionStatus,
@@ -100,7 +99,8 @@ export default function AdminTuitionsPage() {
     {
       key: "monthlyFee",
       header: "Monthly Fee",
-      cell: (tuition) => formatCurrency(tuition.monthlyFee),
+      cell: (tuition) =>
+        new Intl.NumberFormat("en-BD").format(tuition.monthlyFee),
     },
     {
       key: "status",

@@ -28,7 +28,7 @@ const roleColors: Record<AdminUserRole, string> = {
 };
 
 const formatCurrency = (amount: number) =>
-  `৳${new Intl.NumberFormat("en-BD").format(amount)}`;
+  `$${new Intl.NumberFormat("en-BD").format(amount)}`;
 
 const tooltipStyle = {
   backgroundColor: "var(--popover)",

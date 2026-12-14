@@ -139,7 +139,7 @@ export default async function TuitionDetailsPage({
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   {tuition.location} <span aria-hidden="true">·</span>{" "}
                   {tuition.daysPerWeek} days per week{" "}
-                  <span aria-hidden="true">·</span> ৳ {monthlyFee} / month
+                  <span aria-hidden="true">·</span> {monthlyFee} / month
                 </p>
               </div>
             </article>
@@ -211,7 +211,7 @@ export default async function TuitionDetailsPage({
                 Monthly fee
               </p>
               <p className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-primary">
-                ৳ {monthlyFee}
+                {monthlyFee}
                 <span className="ml-1 text-sm font-medium text-muted-foreground">
                   / month
                 </span>
@@ -269,7 +269,7 @@ export default async function TuitionDetailsPage({
               Monthly fee
             </p>
             <p className="truncate font-heading text-lg font-bold text-primary">
-              ৳ {monthlyFee}
+              {monthlyFee}
               <span className="ml-1 text-xs font-medium text-muted-foreground">
                 / month
               </span>

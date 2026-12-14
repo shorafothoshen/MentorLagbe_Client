@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
         <StatsCard
           title="Total revenue"
           value={overview?.totalRevenue ?? "—"}
-          prefix="৳"
+          prefix="$"
           icon={Wallet}
           description="Verified paid transactions"
         />

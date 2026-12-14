@@ -70,7 +70,7 @@ export default function MyApplicationsPage() {
       key: "monthlyFee",
       header: "Monthly Fee",
       cell: (application) =>
-        `৳ ${new Intl.NumberFormat("en-BD").format(application.monthlyFee)}`,
+        new Intl.NumberFormat("en-BD").format(application.monthlyFee),
     },
     { key: "appliedDate", header: "Applied Date" },
     {

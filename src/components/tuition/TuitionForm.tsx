@@ -34,7 +34,7 @@ const tuitionFormSchema = z.object({
     .min(1, "Enter a monthly fee.")
     .regex(/^\d+$/, "Enter the fee as a whole number.")
     .transform(Number)
-    .pipe(z.number().int().min(500, "Fee must be at least ৳500.").max(500000)),
+    .pipe(z.number().int().min(500, "Fee must be at least 500.").max(500000)),
   daysPerWeek: z
     .string()
     .trim()
@@ -214,7 +214,7 @@ export function TuitionForm({
             htmlFor="tuition-monthly-fee"
             className="block text-sm font-semibold text-foreground"
           >
-            Monthly fee (৳)
+            Monthly fee
           </label>
           <input
             id="tuition-monthly-fee"

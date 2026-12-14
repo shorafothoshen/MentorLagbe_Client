@@ -11,5 +11,5 @@ export function formatMediumDate(value: string) {
 }
 
 export function formatCurrency(amount: number) {
-  return `৳${new Intl.NumberFormat("en-BD").format(amount)}`;
+  return `$${new Intl.NumberFormat("en-BD").format(amount)}`;
 }
