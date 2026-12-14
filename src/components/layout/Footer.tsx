@@ -37,8 +37,8 @@ export function Footer() {
     <footer className="mentor-deep-panel relative isolate overflow-hidden border-t border-primary/20">
       <div className="relative">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr] lg:gap-8">
-            <div>
+          <div className="grid gap-10 text-center sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr] lg:gap-8 lg:text-left">
+            <div className="flex flex-col items-center lg:items-start">
               <Link
                 href="/"
                 aria-label="MentorLagbe home"
@@ -54,7 +54,7 @@ export function Footer() {
                   </span>
                 </span>
               </Link>
-              <p className="mt-4 max-w-sm text-sm leading-6 text-white/72">
+              <p className="mx-auto mt-4 max-w-sm text-sm leading-6 text-white/72 lg:mx-0">
                 Helping learners across Bangladesh connect with mentors who make
                 learning feel possible.
               </p>
@@ -99,7 +99,7 @@ export function Footer() {
                 <li>
                   <a
                     href="mailto:support@mentorlagbe.com"
-                    className="group flex items-start gap-3 text-sm text-white/68 transition-colors hover:text-accent"
+                    className="group flex items-start justify-center gap-3 text-sm text-white/68 transition-colors hover:text-accent lg:justify-start"
                   >
                     <Mail
                       className="mt-0.5 size-4 shrink-0 text-accent"
@@ -111,7 +111,7 @@ export function Footer() {
                 <li>
                   <a
                     href="tel:+8801700000000"
-                    className="group flex items-start gap-3 text-sm text-white/68 transition-colors hover:text-accent"
+                    className="group flex items-start justify-center gap-3 text-sm text-white/68 transition-colors hover:text-accent lg:justify-start"
                   >
                     <Phone
                       className="mt-0.5 size-4 shrink-0 text-accent"
@@ -120,7 +120,7 @@ export function Footer() {
                     <span>+880 1700-000000</span>
                   </a>
                 </li>
-                <li className="flex items-start gap-3 text-sm text-white/68">
+                <li className="flex items-start justify-center gap-3 text-sm text-white/68 lg:justify-start">
                   <MapPin
                     className="mt-0.5 size-4 shrink-0 text-accent"
                     aria-hidden="true"
@@ -131,7 +131,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center gap-4 border-t border-white/14 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="mt-10 flex flex-col items-center gap-4 border-t border-white/14 py-5 text-center lg:flex-row lg:justify-between lg:text-left">
             <p className="text-xs text-white/62 sm:text-sm">
               © {new Date().getFullYear()} MentorLagbe. All rights reserved.
             </p>
